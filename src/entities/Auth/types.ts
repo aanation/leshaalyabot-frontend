@@ -1,9 +1,5 @@
 export interface User {
-  id: number
-  username: string
-  firstName: string
-  lastName?: string
-  photoUrl?: string
+  telegramId: number
 }
 
 export interface LoginRequest {

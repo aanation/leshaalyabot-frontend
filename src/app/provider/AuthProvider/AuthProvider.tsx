@@ -48,6 +48,8 @@ export const AuthProvider = ({
         // Получаем initData из Telegram
         const initData = WebApp.initData
 
+        console.log('Telegram initData:', initData)
+
         if (!initData) {
           console.warn('No Telegram initData available')
           setIsInitializing(false)
