@@ -18,6 +18,8 @@ import {
   Select,
   type SelectChangeEvent,
   Stack,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
@@ -26,6 +28,7 @@ import dayjs, { Dayjs } from 'dayjs'
 import 'dayjs/locale/ru'
 import { useGetTransactions, useGetCategories } from '@/entities/Transaction'
 import type { Transaction, TransactionType } from '@/entities/Transaction'
+import { TransactionCard } from './TransactionCard'
 
 const typeColors: Record<TransactionType, 'error' | 'success' | 'info'> = {
   expense: 'error',
@@ -40,6 +43,9 @@ const typeLabels: Record<TransactionType, string> = {
 }
 
 export const TransactionsTable = () => {
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -47,7 +53,7 @@ export const TransactionsTable = () => {
   const [endDate, setEndDate] = useState<Dayjs | null>(null)
 
   const { data: categoriesData } = useGetCategories()
-  
+
   const { data, isLoading, error } = useGetTransactions({
     page: page + 1,
     limit: rowsPerPage,
@@ -98,7 +104,7 @@ export const TransactionsTable = () => {
         {/* Фильтры */}
         <Paper sx={{ p: 2, mb: 2 }}>
           <Stack spacing={2} direction={{ xs: 'column', sm: 'row' }}>
-            <FormControl sx={{ minWidth: 200 }}>
+            <FormControl sx={{ minWidth: { xs: '100%', sm: 200 } }}>
               <InputLabel>Категория</InputLabel>
               <Select
                 value={selectedCategory}
@@ -118,8 +124,9 @@ export const TransactionsTable = () => {
               label="Дата от"
               value={startDate}
               onChange={(newValue) => setStartDate(newValue)}
+              maxDate={endDate || undefined}
               slotProps={{
-                textField: { size: 'medium' },
+                textField: { size: 'medium', fullWidth: isMobile },
               }}
             />
 
@@ -127,89 +134,133 @@ export const TransactionsTable = () => {
               label="Дата до"
               value={endDate}
               onChange={(newValue) => setEndDate(newValue)}
+              minDate={startDate || undefined}
               slotProps={{
-                textField: { size: 'medium' },
+                textField: { size: 'medium', fullWidth: isMobile },
               }}
             />
           </Stack>
         </Paper>
 
-        {/* Таблица */}
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Дата</TableCell>
-                <TableCell>Тип</TableCell>
-                <TableCell>Категория</TableCell>
-                <TableCell>Сумма</TableCell>
-                <TableCell>Комментарий</TableCell>
-                <TableCell>Пользователь</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
-                    <CircularProgress />
-                  </TableCell>
-                </TableRow>
-              ) : filteredTransactions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
-                    <Typography color="text.secondary">
-                      Транзакций не найдено
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredTransactions.map((transaction: Transaction) => (
-                  <TableRow key={transaction.id} hover>
-                    <TableCell>{formatDate(transaction.timestamp)}</TableCell>
-                    <TableCell>
-                      <Chip
-                        label={typeLabels[transaction.type]}
-                        color={typeColors[transaction.type]}
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell>{transaction.category}</TableCell>
-                    <TableCell
-                      sx={{
-                        fontWeight: 'bold',
-                        color:
-                          transaction.type === 'expense'
-                            ? 'error.main'
-                            : 'success.main',
-                      }}
-                    >
-                      {formatAmount(transaction.amount, transaction.type)}
-                    </TableCell>
-                    <TableCell>{transaction.comment}</TableCell>
-                    <TableCell>{transaction.username}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        {/* Desktop: Таблица, Mobile: Карточки */}
+        {isMobile ? (
+          // Mobile View - Карточки
+          <Box>
+            {isLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+                <CircularProgress />
+              </Box>
+            ) : filteredTransactions.length === 0 ? (
+              <Paper sx={{ p: 3, textAlign: 'center' }}>
+                <Typography color="text.secondary">
+                  Транзакций не найдено
+                </Typography>
+              </Paper>
+            ) : (
+              <Stack spacing={1.5}>
+                {filteredTransactions.map((transaction: Transaction) => (
+                  <TransactionCard key={transaction.id} transaction={transaction} />
+                ))}
+              </Stack>
+            )}
 
-          {/* Пагинация */}
-          {data && (
-            <TablePagination
-              component="div"
-              count={data.pagination.total}
-              page={page}
-              onPageChange={handleChangePage}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={handleChangeRowsPerPage}
-              rowsPerPageOptions={[10, 20, 50, 100]}
-              labelRowsPerPage="Строк на странице:"
-              labelDisplayedRows={({ from, to, count }) =>
-                `${from}-${to} из ${count}`
-              }
-            />
-          )}
-        </TableContainer>
+            {/* Пагинация для мобильных */}
+            {data && (
+              <Paper sx={{ mt: 2 }}>
+                <TablePagination
+                  component="div"
+                  count={data.pagination.total}
+                  page={page}
+                  onPageChange={handleChangePage}
+                  rowsPerPage={rowsPerPage}
+                  onRowsPerPageChange={handleChangeRowsPerPage}
+                  rowsPerPageOptions={[10, 20, 50]}
+                  labelRowsPerPage="На странице:"
+                  labelDisplayedRows={({ from, to, count }) =>
+                    `${from}-${to} из ${count}`
+                  }
+                />
+              </Paper>
+            )}
+          </Box>
+        ) : (
+          // Desktop View - Таблица
+          <TableContainer component={Paper}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Дата</TableCell>
+                  <TableCell>Тип</TableCell>
+                  <TableCell>Категория</TableCell>
+                  <TableCell>Сумма</TableCell>
+                  <TableCell>Комментарий</TableCell>
+                  <TableCell>Пользователь</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                      <CircularProgress />
+                    </TableCell>
+                  </TableRow>
+                ) : filteredTransactions.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                      <Typography color="text.secondary">
+                        Транзакций не найдено
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredTransactions.map((transaction: Transaction) => (
+                    <TableRow key={transaction.id} hover>
+                      <TableCell>{formatDate(transaction.timestamp)}</TableCell>
+                      <TableCell>
+                        <Chip
+                          label={typeLabels[transaction.type]}
+                          color={typeColors[transaction.type]}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>{transaction.category}</TableCell>
+                      <TableCell
+                        sx={{
+                          fontWeight: 'bold',
+                          color:
+                            transaction.type === 'expense'
+                              ? 'error.main'
+                              : 'success.main',
+                        }}
+                      >
+                        {formatAmount(transaction.amount, transaction.type)}
+                      </TableCell>
+                      <TableCell>{transaction.comment}</TableCell>
+                      <TableCell>{transaction.username}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+
+            {/* Пагинация для десктопа */}
+            {data && (
+              <TablePagination
+                component="div"
+                count={data.pagination.total}
+                page={page}
+                onPageChange={handleChangePage}
+                rowsPerPage={rowsPerPage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+                rowsPerPageOptions={[10, 20, 50, 100]}
+                labelRowsPerPage="Строк на странице:"
+                labelDisplayedRows={({ from, to, count }) =>
+                  `${from}-${to} из ${count}`
+                }
+              />
+            )}
+          </TableContainer>
+        )}
       </Box>
     </LocalizationProvider>
   )

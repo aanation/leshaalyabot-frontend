@@ -1,9 +1,9 @@
-import { Box, Typography, Button, Container, Stack } from '@mui/material'
+import { Box, Typography, Container, Stack } from '@mui/material'
 import { useAuth } from '@/app/provider'
 import { TransactionsTable } from '@/widgets/TransactionsTable'
 
 const HomePage = () => {
-  const { profile, logout } = useAuth()
+  const { profile } = useAuth()
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -27,9 +27,6 @@ const HomePage = () => {
               </Typography>
             )}
           </Box>
-          <Button variant="outlined" onClick={logout}>
-            Выйти
-          </Button>
         </Box>
 
         {/* Таблица транзакций */}
