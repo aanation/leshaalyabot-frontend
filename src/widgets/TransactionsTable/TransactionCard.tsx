@@ -32,7 +32,7 @@ export const TransactionCard = ({
           gap: 1,
         }}
       >
-        {/* Категория + Сумма + Действия */}
+        {/* Категория + Сумма */}
         <Box
           sx={{
             display: 'flex',
@@ -43,57 +43,58 @@ export const TransactionCard = ({
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             {transaction.category}
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 'bold',
-                color:
-                  transaction.type === 'expense' ? 'error.main' : 'success.main',
-              }}
-            >
-              {formatAmount(
-                transaction.amount,
-                transaction.type,
-                transaction.account.currency
-              )}
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <IconButton
-                size="small"
-                onClick={() => setEditTransaction(transaction)}
-                color="primary"
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
-              <IconButton
-                size="small"
-                onClick={() => setDeleteTransactionId(transaction.id)}
-                color="error"
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            </Box>
-          </Box>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: 'bold',
+              color:
+                transaction.amount < 0 ? 'error.main' : 'success.main',
+            }}
+          >
+            {formatAmount(
+              transaction.amount,
+              transaction.type,
+              transaction.account.currency
+            )}
+          </Typography>
         </Box>
 
-        {/* Дата + Пользователь */}
+        {/* Дата + Пользователь + Действия */}
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: 1,
           }}
         >
-          <Typography variant="caption" color="text.secondary">
-            {formatDate(transaction.timestamp)}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            •
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {transaction.username}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="caption" color="text.secondary">
+              {formatDate(transaction.timestamp)}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              •
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {transaction.username}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <IconButton
+              size="small"
+              onClick={() => setEditTransaction(transaction)}
+              color="primary"
+            >
+              <EditIcon fontSize="small" />
+            </IconButton>
+            <IconButton
+              size="small"
+              onClick={() => setDeleteTransactionId(transaction.id)}
+              color="error"
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Box>
         </Box>
 
         {/* Комментарий */}

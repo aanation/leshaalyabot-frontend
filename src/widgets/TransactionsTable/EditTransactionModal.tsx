@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogTitle,
@@ -30,10 +30,20 @@ export const EditTransactionModal = ({
 }: EditTransactionModalProps) => {
   const { mutate: updateTransaction, isPending } = useUpdateTransaction()
   
-  const [category, setCategory] = useState(transaction?.category || '')
-  const [amount, setAmount] = useState(
-    transaction ? Math.abs(transaction.amount).toString() : ''
-  )
+  const [category, setCategory] = useState('')
+  const [amount, setAmount] = useState('')
+
+  // Инициализация значений при открытии и сброс при закрытии
+  useEffect(() => {
+    if (open && transaction) {
+      setCategory(transaction.category)
+      setAmount(Math.abs(transaction.amount).toString())
+    } else if (!open) {
+      // Сброс стейта при закрытии модалки
+      setCategory('')
+      setAmount('')
+    }
+  }, [open, transaction])
 
   const handleSubmit = () => {
     if (!transaction) return
@@ -46,8 +56,19 @@ export const EditTransactionModal = ({
     
     if (amount) {
       const newAmount = parseFloat(amount)
-      if (!isNaN(newAmount) && newAmount !== Math.abs(transaction.amount)) {
-        data.amount = transaction.type === 'expense' ? -newAmount : newAmount
+      if (!isNaN(newAmount) && Math.abs(newAmount) !== Math.abs(transaction.amount)) {
+        // Пополнение всегда положительное
+        if (transaction.type === 'topup') {
+          data.amount = Math.abs(newAmount)
+        }
+        // Расход всегда отрицательный
+        else if (transaction.type === 'expense') {
+          data.amount = -Math.abs(newAmount)
+        }
+        // Коррекция учитывает знак пользователя
+        else if (transaction.type === 'correction') {
+          data.amount = newAmount
+        }
       }
     }
 
@@ -73,7 +94,7 @@ export const EditTransactionModal = ({
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
           {canEditCategory && (
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>Категория</InputLabel>
               <Select
                 value={category}
@@ -93,9 +114,18 @@ export const EditTransactionModal = ({
             label="Сумма"
             type="number"
             fullWidth
+            size="small"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            inputProps={{ min: 0, step: 0.01 }}
+            inputProps={{ 
+              step: 0.01,
+              ...(transaction?.type === 'correction' ? {} : { min: 0 })
+            }}
+            helperText={
+              transaction?.type === 'correction' 
+                ? 'Для коррекции можно использовать отрицательные числа' 
+                : undefined
+            }
           />
         </Stack>
       </DialogContent>

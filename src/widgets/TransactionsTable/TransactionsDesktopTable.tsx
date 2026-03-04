@@ -90,7 +90,7 @@ export const TransactionsDesktopTable = ({
                   sx={{
                     fontWeight: 'bold',
                     color:
-                      transaction.type === 'expense'
+                      transaction.amount < 0
                         ? 'error.main'
                         : 'success.main',
                     whiteSpace: 'nowrap',

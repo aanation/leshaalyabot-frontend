@@ -10,21 +10,22 @@ const CURRENCY_SYMBOLS: Record<Currency, string> = {
 
 /**
  * Форматирует сумму транзакции с разрядными разделителями
- * @param amount - Сумма
- * @param type - Тип транзакции
+ * @param amount - Сумма (с учетом знака)
  * @param currency - Валюта счета
  * @returns Отформатированная строка с знаком и валютой
  */
 export const formatAmount = (
   amount: number,
-  type: TransactionType,
+  _type?: TransactionType,
   currency: Currency = 'RUB'
 ): string => {
-  const formatted = Math.abs(amount)
+  const absAmount = Math.abs(amount)
+  const formatted = absAmount
     .toFixed(2)
     .replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
   const symbol = CURRENCY_SYMBOLS[currency]
-  return type === 'expense' ? `-${formatted} ${symbol}` : `+${formatted} ${symbol}`
+  const sign = amount >= 0 ? '+' : '-'
+  return `${sign}${formatted} ${symbol}`
 }
 
 /**
