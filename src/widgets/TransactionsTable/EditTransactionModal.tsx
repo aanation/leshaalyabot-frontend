@@ -37,7 +37,11 @@ export const EditTransactionModal = ({
   useEffect(() => {
     if (open && transaction) {
       setCategory(transaction.category)
-      setAmount(Math.abs(transaction.amount).toString())
+      // Для коррекций сохраняем знак, для остальных - абсолютное значение
+      const initialAmount = transaction.type === 'correction' 
+        ? transaction.amount.toString() 
+        : Math.abs(transaction.amount).toString()
+      setAmount(initialAmount)
     } else if (!open) {
       // Сброс стейта при закрытии модалки
       setCategory('')
