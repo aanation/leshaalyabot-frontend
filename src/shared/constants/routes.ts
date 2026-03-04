@@ -1,7 +1,8 @@
 export const ROUTES_DICTIONARY = {
-  home: '/home',
-  welcome: '/',
+  dashboard: '/',
+  transactions: '/transactions',
+  welcome: '/welcome',
 } as const
 
 export const DEFAULT_ROUTE = ROUTES_DICTIONARY.welcome
-export const PRIVATE_DEFAULT_ROUTE = ROUTES_DICTIONARY.home
+export const PRIVATE_DEFAULT_ROUTE = ROUTES_DICTIONARY.dashboard

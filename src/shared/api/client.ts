@@ -58,18 +58,20 @@ export const post = <T = never, R = T>(
 
 export const patch = <T = never, R = T>(
   url: string,
+  data?: unknown,
   config?: AxiosRequestConfig<T>,
 ) =>
   client
-    .patch<T, AxiosResponse<R>>(url, config?.data, config)
+    .patch<T, AxiosResponse<R>>(url, data, config)
     .then((response) => response.data)
 
 export const put = <T = never, R = T>(
   url: string,
+  data?: unknown,
   config?: AxiosRequestConfig<T>,
 ) =>
   client
-    .put<T, AxiosResponse<R>>(url, config?.data, config)
+    .put<T, AxiosResponse<R>>(url, data, config)
     .then((response) => response.data)
 
 export const del = <T = never, R = T>(
@@ -77,5 +79,5 @@ export const del = <T = never, R = T>(
   config?: AxiosRequestConfig<T>,
 ) =>
   client
-    .delete<T, AxiosResponse<R>>(url, { data: config?.data, ...config })
+    .delete<T, AxiosResponse<R>>(url, config)
     .then((response) => response.data)

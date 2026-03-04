@@ -14,33 +14,33 @@ export const AppRoutes = () => {
 
   return (
     <Routes>
-      {publicRoutes.map(({ caption, to, element, layoutProps }) => (
+      {publicRoutes.map(({ caption, to, title, element, layoutProps }) => (
         <Route
           key={`public-${caption}-${to}`}
           path={to}
-          element={<AuthLayout {...layoutProps}>{element}</AuthLayout>}
+          element={<AuthLayout title={title} {...layoutProps}>{element}</AuthLayout>}
         />
       ))}
 
-      {guestRoutes.map(({ caption, to, element, layoutProps }) => (
+      {guestRoutes.map(({ caption, to, title, element, layoutProps }) => (
         <Route
           key={`guest-${caption}-${to}`}
           path={to}
           element={
             <GuestOnlyRoute>
-              <AuthLayout {...layoutProps}>{element}</AuthLayout>
+              <AuthLayout title={title} {...layoutProps}>{element}</AuthLayout>
             </GuestOnlyRoute>
           }
         />
       ))}
 
-      {privateRoutes.map(({ caption, to, element, layoutProps }) => (
+      {privateRoutes.map(({ caption, to, title, element, layoutProps }) => (
         <Route
           key={`private-${caption}-${to}`}
           path={to}
           element={
             <PrivateRoute>
-              <AppLayout {...layoutProps}>{element}</AppLayout>
+              <AppLayout title={title} {...layoutProps}>{element}</AppLayout>
             </PrivateRoute>
           }
         />

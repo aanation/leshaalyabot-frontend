@@ -1,5 +1,13 @@
 export type TransactionType = 'expense' | 'topup' | 'correction'
 
+export type Currency = 'RUB' | 'RSD' | 'EUR' | 'USD'
+
+export interface Account {
+  id: string
+  name: string
+  currency: Currency
+}
+
 export interface Transaction {
   id: string
   username: string
@@ -7,6 +15,7 @@ export interface Transaction {
   category: string
   amount: number
   account_id: string
+  account: Account
   comment: string
   timestamp: string
   message_id: string | null
@@ -28,10 +37,31 @@ export interface TransactionsResponse {
 export interface TransactionsFilters extends Record<string, unknown> {
   startDate?: string
   endDate?: string
+  accountId?: string
   page?: number
   limit?: number
 }
 
 export interface CategoriesResponse {
   categories: string[]
+}
+
+export interface AccountWithDefault {
+  id: string
+  name: string
+  currency: Currency
+  isDefault: boolean
+}
+
+export interface AccountsResponse {
+  accounts: AccountWithDefault[]
+}
+
+export interface UpdateTransactionRequest {
+  category?: string
+  amount?: number
+}
+
+export interface SuccessResponse {
+  success: boolean
 }

@@ -1,0 +1,281 @@
+import { useState, useEffect } from 'react'
+import {
+  Box,
+  Chip,
+  IconButton,
+  Drawer,
+  Stack,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Button,
+  type SelectChangeEvent,
+  Typography,
+} from '@mui/material'
+import FilterListIcon from '@mui/icons-material/FilterList'
+import CloseIcon from '@mui/icons-material/Close'
+import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import type { Dayjs } from 'dayjs'
+import type { AccountWithDefault } from '@/entities/Transaction'
+import { formatFilterDate } from '@/shared/helpers'
+
+interface TransactionsFiltersMobileProps {
+  selectedCategory: string
+  onCategoryChange: (category: string) => void
+  selectedAccountId: string
+  onAccountChange: (accountId: string) => void
+  startDate: Dayjs | null
+  onStartDateChange: (date: Dayjs | null) => void
+  endDate: Dayjs | null
+  onEndDateChange: (date: Dayjs | null) => void
+  categories: string[]
+  accounts: AccountWithDefault[]
+}
+
+export const TransactionsFiltersMobile = ({
+  selectedCategory,
+  onCategoryChange,
+  selectedAccountId,
+  onAccountChange,
+  startDate,
+  onStartDateChange,
+  endDate,
+  onEndDateChange,
+  categories,
+  accounts,
+}: TransactionsFiltersMobileProps) => {
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  
+  // Локальный стейт для drawer
+  const [localCategory, setLocalCategory] = useState(selectedCategory)
+  const [localAccountId, setLocalAccountId] = useState(selectedAccountId)
+  const [localStartDate, setLocalStartDate] = useState(startDate)
+  const [localEndDate, setLocalEndDate] = useState(endDate)
+
+  // Синхронизируем локальный стейт при открытии drawer
+  useEffect(() => {
+    if (drawerOpen) {
+      setLocalCategory(selectedCategory)
+      setLocalAccountId(selectedAccountId)
+      setLocalStartDate(startDate)
+      setLocalEndDate(endDate)
+    }
+  }, [drawerOpen, selectedCategory, selectedAccountId, startDate, endDate])
+
+  const handleLocalCategoryChange = (event: SelectChangeEvent) => {
+    setLocalCategory(event.target.value)
+  }
+
+  const handleLocalAccountChange = (event: SelectChangeEvent) => {
+    setLocalAccountId(event.target.value)
+  }
+
+  const handleApply = () => {
+    onCategoryChange(localCategory)
+    onAccountChange(localAccountId)
+    onStartDateChange(localStartDate)
+    onEndDateChange(localEndDate)
+    setDrawerOpen(false)
+  }
+
+  const handleReset = () => {
+    onCategoryChange('all')
+    onAccountChange('all')
+    onStartDateChange(null)
+    onEndDateChange(null)
+    setDrawerOpen(false)
+  }
+
+  const handleCategoryDelete = () => {
+    onCategoryChange('all')
+  }
+
+  const handleAccountDelete = () => {
+    onAccountChange('all')
+  }
+
+  const handleStartDateDelete = () => {
+    onStartDateChange(null)
+  }
+
+  const handleEndDateDelete = () => {
+    onEndDateChange(null)
+  }
+
+  const categoryLabel =
+    selectedCategory === 'all' ? 'Все категории' : selectedCategory
+  
+  const accountLabel =
+    selectedAccountId === 'all'
+      ? 'Все счета'
+      : accounts.find((a) => a.id === selectedAccountId)?.name || 'Счет'
+
+  // Проверка, применены ли какие-либо фильтры
+  const hasActiveFilters =
+    selectedCategory !== 'all' ||
+    selectedAccountId !== 'all' ||
+    startDate !== null ||
+    endDate !== null
+
+  return (
+    <Box mb={1}>
+      {/* Чипы с текущими фильтрами */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        gap={1}
+      >
+        <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+          {/* Категория */}
+          <Chip
+            color='info'
+            label={categoryLabel}
+            onDelete={selectedCategory !== 'all' ? handleCategoryDelete : undefined}
+            size="small"
+          />
+
+          {/* Счет */}
+          <Chip
+            color='info'
+            label={accountLabel}
+            onDelete={selectedAccountId !== 'all' ? handleAccountDelete : undefined}
+            size="small"
+          />
+
+          {/* Дата от */}
+          {startDate && (
+            <Chip
+              color='info'
+              label={`От: ${formatFilterDate(startDate)}`}
+              onDelete={handleStartDateDelete}
+              size="small"
+            />
+          )}
+
+          {/* Дата до */}
+          {endDate && (
+            <Chip
+              color="info"
+              label={`До: ${formatFilterDate(endDate)}`}
+              onDelete={handleEndDateDelete}
+              size="small"
+            />
+          )}
+        </Stack>
+
+        {/* Кнопка открытия фильтров */}
+        <IconButton
+          size="small"
+          onClick={() => setDrawerOpen(true)}
+          color={hasActiveFilters ? 'primary' : 'default'}
+        >
+          <FilterListIcon />
+        </IconButton>
+      </Stack>
+
+      {/* Drawer с фильтрами */}
+      <Drawer
+        anchor="right"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+      >
+        <Box sx={{ width: 300, p: 2 }}>
+          {/* Заголовок */}
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            mb={3}
+          >
+            <Typography variant="h6">Фильтры</Typography>
+            <IconButton size="small" onClick={() => setDrawerOpen(false)}>
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+
+          {/* Форма фильтров */}
+          <Stack spacing={3}>
+            {/* Категория */}
+            <FormControl fullWidth>
+              <InputLabel>Категория</InputLabel>
+              <Select
+                value={localCategory}
+                label="Категория"
+                size="small"
+                onChange={handleLocalCategoryChange}
+              >
+                <MenuItem value="all">Все категории</MenuItem>
+                {categories.map((category) => (
+                  <MenuItem key={category} value={category}>
+                    {category}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            {/* Счет */}
+            <FormControl fullWidth>
+              <InputLabel>Счет</InputLabel>
+              <Select
+                value={localAccountId}
+                label="Счет"
+                size="small"
+                onChange={handleLocalAccountChange}
+              >
+                <MenuItem value="all">Все счета</MenuItem>
+                {accounts.map((account) => (
+                  <MenuItem key={account.id} value={account.id}>
+                    {account.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            {/* Дата от */}
+            <DatePicker
+              label="Дата от"
+              value={localStartDate}
+              onChange={setLocalStartDate}
+              maxDate={localEndDate || undefined}
+              slotProps={{
+                textField: { size: 'small', fullWidth: true },
+              }}
+            />
+
+            {/* Дата до */}
+            <DatePicker
+              label="Дата до"
+              value={localEndDate}
+              onChange={setLocalEndDate}
+              minDate={localStartDate || undefined}
+              slotProps={{
+                textField: { size: 'small', fullWidth: true },
+              }}
+            />
+
+            {/* Кнопки */}
+            <Stack direction="row" spacing={2} mt={2}>
+              <Button
+                fullWidth
+                variant="outlined"
+                onClick={handleReset}
+              >
+                Сбросить
+              </Button>
+              <Button
+                variant="contained"
+                disableElevation
+                fullWidth
+                onClick={handleApply}
+              >
+                Применить
+              </Button>
+            </Stack>
+          </Stack>
+        </Box>
+      </Drawer>
+    </Box>
+  )
+}

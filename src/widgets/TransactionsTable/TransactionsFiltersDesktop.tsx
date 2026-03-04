@@ -1,0 +1,103 @@
+import {
+  Stack,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  type SelectChangeEvent,
+} from '@mui/material'
+import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import type { Dayjs } from 'dayjs'
+import type { AccountWithDefault } from '@/entities/Transaction'
+
+interface TransactionsFiltersDesktopProps {
+  selectedCategory: string
+  onCategoryChange: (category: string) => void
+  selectedAccountId: string
+  onAccountChange: (accountId: string) => void
+  startDate: Dayjs | null
+  onStartDateChange: (date: Dayjs | null) => void
+  endDate: Dayjs | null
+  onEndDateChange: (date: Dayjs | null) => void
+  categories: string[]
+  accounts: AccountWithDefault[]
+}
+
+export const TransactionsFiltersDesktop = ({
+  selectedCategory,
+  onCategoryChange,
+  selectedAccountId,
+  onAccountChange,
+  startDate,
+  onStartDateChange,
+  endDate,
+  onEndDateChange,
+  categories,
+  accounts,
+}: TransactionsFiltersDesktopProps) => {
+  const handleCategoryChange = (event: SelectChangeEvent) => {
+    onCategoryChange(event.target.value)
+  }
+
+  const handleAccountChange = (event: SelectChangeEvent) => {
+    onAccountChange(event.target.value)
+  }
+
+  return (
+    <Stack mb={3} spacing={2} direction="row">
+      <FormControl sx={{ minWidth: 200 }}>
+        <InputLabel>Категория</InputLabel>
+        <Select
+          value={selectedCategory}
+          label="Категория"
+          size="small"
+          onChange={handleCategoryChange}
+        >
+          <MenuItem value="all">Все категории</MenuItem>
+          {categories.map((category) => (
+            <MenuItem key={category} value={category}>
+              {category}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      <FormControl sx={{ minWidth: 200 }}>
+        <InputLabel>Счет</InputLabel>
+        <Select
+          value={selectedAccountId}
+          label="Счет"
+          size="small"
+          onChange={handleAccountChange}
+        >
+          <MenuItem value="all">Все счета</MenuItem>
+          {accounts.map((account) => (
+            <MenuItem key={account.id} value={account.id}>
+              {account.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      <DatePicker
+        label="Дата от"
+        value={startDate}
+        onChange={onStartDateChange}
+        maxDate={endDate || undefined}
+        slotProps={{
+          textField: { size: 'small' },
+        }}
+      />
+
+      <DatePicker
+        label="Дата до"
+        value={endDate}
+        onChange={onEndDateChange}
+        minDate={startDate || undefined}
+        slotProps={{
+          textField: { size: 'small' },
+        }}
+      />
+    </Stack>
+  )
+}

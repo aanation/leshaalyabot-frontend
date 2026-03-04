@@ -2,11 +2,11 @@ import { Box, Typography, Container, Stack } from '@mui/material'
 import { useAuth } from '@/app/provider'
 import { TransactionsTable } from '@/widgets/TransactionsTable'
 
-const HomePage = () => {
+const TransactionsPage = () => {
   const { profile } = useAuth()
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth="xl" sx={{ py: 2 }}>
       <Stack spacing={3}>
         {/* Заголовок */}
         <Box
@@ -36,4 +36,4 @@ const HomePage = () => {
   )
 }
 
-export default HomePage
+export default TransactionsPage

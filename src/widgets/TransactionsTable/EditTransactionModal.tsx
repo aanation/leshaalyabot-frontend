@@ -1,0 +1,116 @@
+import { useState } from 'react'
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Stack,
+} from '@mui/material'
+import type { Transaction } from '@/entities/Transaction'
+import { useUpdateTransaction } from '@/entities/Transaction'
+
+interface EditTransactionModalProps {
+  transaction: Transaction | null
+  open: boolean
+  onClose: () => void
+  categories: string[]
+}
+
+export const EditTransactionModal = ({
+  transaction,
+  open,
+  onClose,
+  categories,
+}: EditTransactionModalProps) => {
+  const { mutate: updateTransaction, isPending } = useUpdateTransaction()
+  
+  const [category, setCategory] = useState(transaction?.category || '')
+  const [amount, setAmount] = useState(
+    transaction ? Math.abs(transaction.amount).toString() : ''
+  )
+
+  const handleSubmit = () => {
+    if (!transaction) return
+
+    const data: { category?: string; amount?: number } = {}
+    
+    if (category && category !== transaction.category) {
+      data.category = category
+    }
+    
+    if (amount) {
+      const newAmount = parseFloat(amount)
+      if (!isNaN(newAmount) && newAmount !== Math.abs(transaction.amount)) {
+        data.amount = transaction.type === 'expense' ? -newAmount : newAmount
+      }
+    }
+
+    if (Object.keys(data).length > 0) {
+      updateTransaction(
+        { id: transaction.id, data },
+        {
+          onSuccess: () => {
+            onClose()
+          },
+        }
+      )
+    } else {
+      onClose()
+    }
+  }
+
+  const canEditCategory = transaction?.type === 'expense'
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Редактировать транзакцию</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          {canEditCategory && (
+            <FormControl fullWidth>
+              <InputLabel>Категория</InputLabel>
+              <Select
+                value={category}
+                label="Категория"
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {categories.map((cat) => (
+                  <MenuItem key={cat} value={cat}>
+                    {cat}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+          
+          <TextField
+            label="Сумма"
+            type="number"
+            fullWidth
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            inputProps={{ min: 0, step: 0.01 }}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={isPending}>
+          Отмена
+        </Button>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={isPending}
+        >
+          Сохранить
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}

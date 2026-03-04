@@ -1,6 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
-import { get } from '@/shared/api'
-import type { TransactionsResponse, TransactionsFilters, CategoriesResponse } from '../types'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { get, patch, del } from '@/shared/api'
+import type {
+  TransactionsResponse,
+  TransactionsFilters,
+  CategoriesResponse,
+  AccountsResponse,
+  UpdateTransactionRequest,
+  SuccessResponse,
+} from '../types'
 import { transactionKeys } from './consts'
 
 export const useGetTransactions = (filters?: TransactionsFilters) => {
@@ -11,6 +18,7 @@ export const useGetTransactions = (filters?: TransactionsFilters) => {
       
       if (filters?.startDate) params.append('startDate', filters.startDate)
       if (filters?.endDate) params.append('endDate', filters.endDate)
+      if (filters?.accountId) params.append('accountId', filters.accountId)
       if (filters?.page) params.append('page', filters.page.toString())
       if (filters?.limit) params.append('limit', filters.limit.toString())
       
@@ -26,5 +34,35 @@ export const useGetCategories = () => {
   return useQuery({
     queryKey: transactionKeys.categories(),
     queryFn: () => get<CategoriesResponse>('/categories'),
+  })
+}
+
+export const useGetAccounts = () => {
+  return useQuery({
+    queryKey: transactionKeys.accounts(),
+    queryFn: () => get<AccountsResponse>('/accounts'),
+  })
+}
+
+export const useUpdateTransaction = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateTransactionRequest }) =>
+      patch<SuccessResponse>(`/transactions/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: transactionKeys.all })
+    },
+  })
+}
+
+export const useDeleteTransaction = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: (id: string) => del<SuccessResponse>(`/transactions/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: transactionKeys.all })
+    },
   })
 }

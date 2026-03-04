@@ -1,83 +1,88 @@
-import { Card, CardContent, Box, Typography } from '@mui/material'
-import dayjs from 'dayjs'
-import type { Transaction, TransactionType } from '@/entities/Transaction'
-
-const typeIcons: Record<TransactionType, string> = {
-  expense: '🔴',
-  topup: '🟢',
-  correction: '🔵',
-}
+import { useState } from 'react'
+import { Box, Typography, ListItem, Divider, IconButton } from '@mui/material'
+import EditIcon from '@mui/icons-material/Edit'
+import DeleteIcon from '@mui/icons-material/Delete'
+import type { Transaction } from '@/entities/Transaction'
+import { formatAmount, formatDate } from '@/shared/helpers'
+import { EditTransactionModal } from './EditTransactionModal'
+import { DeleteTransactionModal } from './DeleteTransactionModal'
 
 interface TransactionCardProps {
   transaction: Transaction
+  showDivider?: boolean
+  categories: string[]
 }
 
-export const TransactionCard = ({ transaction }: TransactionCardProps) => {
-  const formatAmount = (amount: number, type: TransactionType) => {
-    const formatted = Math.abs(amount).toFixed(2)
-    return type === 'expense' ? `-${formatted} ₽` : `+${formatted} ₽`
-  }
-
-  const formatDate = (dateString: string) => {
-    return dayjs(dateString).format('DD MMM HH:mm')
-  }
-
+export const TransactionCard = ({ 
+  transaction, 
+  showDivider = false,
+  categories,
+}: TransactionCardProps) => {
+  const [editTransaction, setEditTransaction] = useState<Transaction | null>(null)
+  const [deleteTransactionId, setDeleteTransactionId] = useState<string | null>(null)
   return (
-    <Card
-      sx={{
-        '&:hover': {
-          boxShadow: 3,
-        },
-        transition: 'box-shadow 0.2s',
-      }}
-    >
-      <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-        {/* Заголовок: иконка + категория + сумма */}
+    <Box>
+      <ListItem
+        sx={{
+          py: 2,
+          px: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: 1,
+        }}
+      >
+        {/* Категория + Сумма + Действия */}
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            mb: 1,
+            alignItems: 'center',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
-            <Typography component="span" sx={{ fontSize: '1.2rem' }}>
-              {typeIcons[transaction.type]}
-            </Typography>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+            {transaction.category}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             <Typography
               variant="subtitle1"
               sx={{
-                fontWeight: 600,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
+                fontWeight: 'bold',
+                color:
+                  transaction.type === 'expense' ? 'error.main' : 'success.main',
               }}
             >
-              {transaction.category}
+              {formatAmount(
+                transaction.amount,
+                transaction.type,
+                transaction.account.currency
+              )}
             </Typography>
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              <IconButton
+                size="small"
+                onClick={() => setEditTransaction(transaction)}
+                color="primary"
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                onClick={() => setDeleteTransactionId(transaction.id)}
+                color="error"
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Box>
           </Box>
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 'bold',
-              color:
-                transaction.type === 'expense' ? 'error.main' : 'success.main',
-              ml: 1,
-              flexShrink: 0,
-            }}
-          >
-            {formatAmount(transaction.amount, transaction.type)}
-          </Typography>
         </Box>
 
-        {/* Метаданные: дата + пользователь */}
+        {/* Дата + Пользователь */}
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: 1,
-            mb: 1,
           }}
         >
           <Typography variant="caption" color="text.secondary">
@@ -86,15 +91,7 @@ export const TransactionCard = ({ transaction }: TransactionCardProps) => {
           <Typography variant="caption" color="text.secondary">
             •
           </Typography>
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
+          <Typography variant="caption" color="text.secondary">
             {transaction.username}
           </Typography>
         </Box>
@@ -115,7 +112,21 @@ export const TransactionCard = ({ transaction }: TransactionCardProps) => {
             {transaction.comment}
           </Typography>
         )}
-      </CardContent>
-    </Card>
+      </ListItem>
+      {showDivider && <Divider variant="fullWidth" sx={{ mx: 0 }} />}
+
+      <EditTransactionModal
+        transaction={editTransaction}
+        categories={categories}
+        open={editTransaction !== null}
+        onClose={() => setEditTransaction(null)}
+      />
+
+      <DeleteTransactionModal
+        transactionId={deleteTransactionId}
+        open={deleteTransactionId !== null}
+        onClose={() => setDeleteTransactionId(null)}
+      />
+    </Box>
   )
 }
