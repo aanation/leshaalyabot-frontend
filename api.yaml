@@ -143,6 +143,9 @@ components:
         amount:
           type: number
           description: Сумма транзакции
+        comment:
+          type: string
+          description: Комментарий к транзакции
 
     SuccessResponse:
       type: object

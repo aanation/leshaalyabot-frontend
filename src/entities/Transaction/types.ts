@@ -60,6 +60,7 @@ export interface AccountsResponse {
 export interface UpdateTransactionRequest {
   category?: string
   amount?: number
+  comment?: string
 }
 
 export interface SuccessResponse {

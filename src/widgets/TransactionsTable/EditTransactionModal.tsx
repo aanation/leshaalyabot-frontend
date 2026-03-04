@@ -32,6 +32,7 @@ export const EditTransactionModal = ({
   
   const [category, setCategory] = useState('')
   const [amount, setAmount] = useState('')
+  const [comment, setComment] = useState('')
 
   // Инициализация значений при открытии и сброс при закрытии
   useEffect(() => {
@@ -42,17 +43,19 @@ export const EditTransactionModal = ({
         ? transaction.amount.toString() 
         : Math.abs(transaction.amount).toString()
       setAmount(initialAmount)
+      setComment(transaction.comment || '')
     } else if (!open) {
       // Сброс стейта при закрытии модалки
       setCategory('')
       setAmount('')
+      setComment('')
     }
   }, [open, transaction])
 
   const handleSubmit = () => {
     if (!transaction) return
 
-    const data: { category?: string; amount?: number } = {}
+    const data: { category?: string; amount?: number; comment?: string } = {}
     
     if (category && category !== transaction.category) {
       data.category = category
@@ -74,6 +77,10 @@ export const EditTransactionModal = ({
           data.amount = newAmount
         }
       }
+    }
+
+    if (comment !== transaction.comment) {
+      data.comment = comment
     }
 
     if (Object.keys(data).length > 0) {
@@ -130,6 +137,16 @@ export const EditTransactionModal = ({
                 ? 'Для коррекции можно использовать отрицательные числа' 
                 : undefined
             }
+          />
+
+          <TextField
+            label="Комментарий"
+            fullWidth
+            size="small"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            multiline
+            rows={2}
           />
         </Stack>
       </DialogContent>
