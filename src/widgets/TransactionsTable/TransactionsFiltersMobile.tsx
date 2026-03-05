@@ -128,7 +128,7 @@ export const TransactionsFiltersMobile = ({
   
   const accountLabel =
     selectedAccountId === 'all'
-      ? 'Все счета'
+      ? 'По умолчанию'
       : accounts.find((a) => a.id === selectedAccountId)?.name || 'Счет'
 
   const typeLabel =
@@ -167,12 +167,14 @@ export const TransactionsFiltersMobile = ({
           />
 
           {/* Счет */}
-          <Chip
-            color='info'
-            label={accountLabel}
-            onDelete={selectedAccountId !== 'all' ? handleAccountDelete : undefined}
-            size="small"
-          />
+          {selectedAccountId !== 'all' && (
+            <Chip
+              color='info'
+              label={accountLabel}
+              onDelete={handleAccountDelete}
+              size="small"
+            />
+          )}
 
           {/* Тип */}
           <Chip
@@ -263,7 +265,7 @@ export const TransactionsFiltersMobile = ({
                 size="small"
                 onChange={handleLocalAccountChange}
               >
-                <MenuItem value="all">Все счета</MenuItem>
+                <MenuItem value="all">По умолчанию</MenuItem>
                 {accounts.map((account) => (
                   <MenuItem key={account.id} value={account.id}>
                     {account.name}

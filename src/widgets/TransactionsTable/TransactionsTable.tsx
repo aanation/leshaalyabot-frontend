@@ -31,20 +31,12 @@ export const TransactionsTable = () => {
   const { data: categoriesData } = useGetCategories()
   const { data: accountsData } = useGetAccounts()
 
-  // Находим дефолтный счет
-  const defaultAccount = accountsData?.accounts.find(acc => acc.isDefault)
-  
-  // Определяем какой accountId использовать для запроса
-  const accountIdForRequest = selectedAccountId === 'all' 
-    ? defaultAccount?.id 
-    : selectedAccountId
-
   const { data, isLoading, error } = useGetTransactions({
     page: page + 1,
     limit: rowsPerPage,
     startDate: startDate ? startDate.toISOString() : undefined,
     endDate: endDate ? endDate.toISOString() : undefined,
-    accountId: accountIdForRequest,
+    accountId: selectedAccountId !== 'all' ? selectedAccountId : undefined,
     categoryId: selectedCategory === 'all' 
       ? undefined 
       : selectedCategory === 'null' 

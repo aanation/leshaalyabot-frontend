@@ -79,7 +79,7 @@ export const TransactionsFiltersDesktop = ({
           size="small"
           onChange={handleAccountChange}
         >
-          <MenuItem value="all">Все счета</MenuItem>
+          <MenuItem value="all">По умолчанию</MenuItem>
           {accounts.map((account) => (
             <MenuItem key={account.id} value={account.id}>
               {account.name}
