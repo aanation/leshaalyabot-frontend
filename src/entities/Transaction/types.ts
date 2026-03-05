@@ -37,6 +37,8 @@ export interface Pagination {
 export interface TransactionsResponse {
   data: Transaction[]
   pagination: Pagination
+  totalExpenses: number
+  account: Account
 }
 
 export interface TransactionsFilters extends Record<string, unknown> {

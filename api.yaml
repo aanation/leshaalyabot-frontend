@@ -214,10 +214,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Transaction'
+        totalExpenses:
+          type: number
+          description: Общая сумма расходов (абсолютное значение) с учетом фильтров
+        account:
+          $ref: '#/components/schemas/Account'
+          description: Счет по которому были получены транзакции
         pagination:
           $ref: '#/components/schemas/Pagination'
       required:
         - data
+        - totalExpenses
+        - account
         - pagination
 
 paths:

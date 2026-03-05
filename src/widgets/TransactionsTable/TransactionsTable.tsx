@@ -97,6 +97,15 @@ export const TransactionsTable = () => {
         />
         <Divider sx={{ mb: 3 }} />
 
+        {/* Сумма расходов */}
+        {data && (
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              Сумма расходов: {Math.abs(data.totalExpenses).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} {data.account.currency === 'RUB' ? '₽' : data.account.currency === 'EUR' ? '€' : data.account.currency === 'USD' ? '$' : 'RSD'}
+            </Typography>
+          </Box>
+        )}
+
         {/* Desktop: Таблица, Mobile: Список */}
         {isMobile ? (
           <TransactionsMobileList
