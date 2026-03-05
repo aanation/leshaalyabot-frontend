@@ -50,9 +50,31 @@ components:
         categories:
           type: array
           items:
-            type: string
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              order:
+                type: integer
+                nullable: true
+            required:
+              - id
+              - name
       required:
         - categories
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
 
     Transaction:
       type: object
@@ -65,7 +87,16 @@ components:
           type: string
           enum: [expense, topup, correction]
         category:
-          type: string
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+          required:
+            - id
+            - name
         amount:
           type: number
           description: Сумма транзакции (может быть отрицательной для расходов)
@@ -99,7 +130,6 @@ components:
         - id
         - username
         - type
-        - category
         - amount
         - account_id
         - account
@@ -137,9 +167,9 @@ components:
     UpdateTransactionRequest:
       type: object
       properties:
-        category:
+        categoryId:
           type: string
-          description: Категория (только для расходов)
+          description: ID категории (только для расходов)
         amount:
           type: number
           description: Сумма транзакции
@@ -234,7 +264,9 @@ paths:
   /categories:
     get:
       summary: Получить список категорий
-      description: Возвращает список всех доступных категорий из конфигурации
+      description: Возвращает список всех категорий из базы данных, отсортированных по полю order и затем по name
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Список категорий
@@ -242,6 +274,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CategoriesResponse'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /transactions:
     get:
@@ -267,6 +305,11 @@ paths:
           schema:
             type: string
           description: ID счета для фильтрации (если не указан - показываются все)
+        - in: query
+          name: categoryId
+          schema:
+            type: string
+          description: ID категории для фильтрации
         - in: query
           name: page
           schema:

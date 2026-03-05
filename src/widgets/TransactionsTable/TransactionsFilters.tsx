@@ -1,6 +1,6 @@
 import { useMediaQuery, useTheme } from '@mui/material'
 import type { Dayjs } from 'dayjs'
-import type { AccountWithDefault } from '@/entities/Transaction'
+import type { AccountWithDefault, Category } from '@/entities/Transaction'
 import { TransactionsFiltersDesktop } from './TransactionsFiltersDesktop'
 import { TransactionsFiltersMobile } from './TransactionsFiltersMobile'
 
@@ -13,7 +13,7 @@ interface TransactionsFiltersProps {
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null
   onEndDateChange: (date: Dayjs | null) => void
-  categories: string[]
+  categories: Category[]
   accounts: AccountWithDefault[]
 }
 

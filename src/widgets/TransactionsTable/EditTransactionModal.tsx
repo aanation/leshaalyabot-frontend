@@ -12,14 +12,14 @@ import {
   MenuItem,
   Stack,
 } from '@mui/material'
-import type { Transaction } from '@/entities/Transaction'
+import type { Transaction, Category } from '@/entities/Transaction'
 import { useUpdateTransaction } from '@/entities/Transaction'
 
 interface EditTransactionModalProps {
   transaction: Transaction | null
   open: boolean
   onClose: () => void
-  categories: string[]
+  categories: Category[]
 }
 
 export const EditTransactionModal = ({
@@ -37,7 +37,8 @@ export const EditTransactionModal = ({
   // Инициализация значений при открытии и сброс при закрытии
   useEffect(() => {
     if (open && transaction) {
-      setCategory(transaction.category)
+      // Если категории нет, используем 'null' как значение для "Прочее"
+      setCategory(transaction.category?.id || 'null')
       // Для коррекций сохраняем знак, для остальных - абсолютное значение
       const initialAmount = transaction.type === 'correction' 
         ? transaction.amount.toString() 
@@ -55,10 +56,12 @@ export const EditTransactionModal = ({
   const handleSubmit = () => {
     if (!transaction) return
 
-    const data: { category?: string; amount?: number; comment?: string } = {}
+    const data: { categoryId?: string | null; amount?: number; comment?: string } = {}
     
-    if (category && category !== transaction.category) {
-      data.category = category
+    const currentCategoryId = transaction.category?.id || 'null'
+    if (category !== currentCategoryId) {
+      // Если выбрано 'Прочее', отправляем null
+      data.categoryId = category === 'null' ? null : category
     }
     
     if (amount) {
@@ -112,9 +115,10 @@ export const EditTransactionModal = ({
                 label="Категория"
                 onChange={(e) => setCategory(e.target.value)}
               >
+                <MenuItem value="null">Прочее</MenuItem>
                 {categories.map((cat) => (
-                  <MenuItem key={cat} value={cat}>
-                    {cat}
+                  <MenuItem key={cat.id} value={cat.id}>
+                    {cat.name}
                   </MenuItem>
                 ))}
               </Select>

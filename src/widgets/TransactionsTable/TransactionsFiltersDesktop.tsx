@@ -8,7 +8,7 @@ import {
 } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import type { Dayjs } from 'dayjs'
-import type { AccountWithDefault } from '@/entities/Transaction'
+import type { AccountWithDefault, Category } from '@/entities/Transaction'
 
 interface TransactionsFiltersDesktopProps {
   selectedCategory: string
@@ -19,7 +19,7 @@ interface TransactionsFiltersDesktopProps {
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null
   onEndDateChange: (date: Dayjs | null) => void
-  categories: string[]
+  categories: Category[]
   accounts: AccountWithDefault[]
 }
 
@@ -54,9 +54,10 @@ export const TransactionsFiltersDesktop = ({
           onChange={handleCategoryChange}
         >
           <MenuItem value="all">Все категории</MenuItem>
+          <MenuItem value="null">Прочее</MenuItem>
           {categories.map((category) => (
-            <MenuItem key={category} value={category}>
-              {category}
+            <MenuItem key={category.id} value={category.id}>
+              {category.name}
             </MenuItem>
           ))}
         </Select>

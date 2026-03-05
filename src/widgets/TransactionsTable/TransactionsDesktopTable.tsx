@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
-import type { Transaction, TransactionType } from '@/entities/Transaction'
+import type { Transaction, TransactionType, Category } from '@/entities/Transaction'
 import { formatAmount, formatDate } from '@/shared/helpers'
 import { EditTransactionModal } from './EditTransactionModal'
 import { DeleteTransactionModal } from './DeleteTransactionModal'
@@ -34,7 +34,7 @@ const typeLabels: Record<TransactionType, string> = {
 interface TransactionsDesktopTableProps {
   transactions: Transaction[]
   isLoading: boolean
-  categories: string[]
+  categories: Category[]
 }
 
 export const TransactionsDesktopTable = ({
@@ -85,7 +85,7 @@ export const TransactionsDesktopTable = ({
                     size="small"
                   />
                 </TableCell>
-                <TableCell>{transaction.category}</TableCell>
+                <TableCell>{transaction.category?.name || 'Прочее'}</TableCell>
                 <TableCell
                   sx={{
                     fontWeight: 'bold',

@@ -1,11 +1,11 @@
 import { Box, List, CircularProgress, Typography } from '@mui/material'
-import type { Transaction } from '@/entities/Transaction'
+import type { Transaction, Category } from '@/entities/Transaction'
 import { TransactionCard } from './TransactionCard'
 
 interface TransactionsMobileListProps {
   transactions: Transaction[]
   isLoading: boolean
-  categories: string[]
+  categories: Category[]
 }
 
 export const TransactionsMobileList = ({

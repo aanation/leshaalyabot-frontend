@@ -17,7 +17,7 @@ import FilterListIcon from '@mui/icons-material/FilterList'
 import CloseIcon from '@mui/icons-material/Close'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import type { Dayjs } from 'dayjs'
-import type { AccountWithDefault } from '@/entities/Transaction'
+import type { AccountWithDefault, Category } from '@/entities/Transaction'
 import { formatFilterDate } from '@/shared/helpers'
 
 interface TransactionsFiltersMobileProps {
@@ -29,7 +29,7 @@ interface TransactionsFiltersMobileProps {
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null
   onEndDateChange: (date: Dayjs | null) => void
-  categories: string[]
+  categories: Category[]
   accounts: AccountWithDefault[]
 }
 
@@ -104,7 +104,11 @@ export const TransactionsFiltersMobile = ({
   }
 
   const categoryLabel =
-    selectedCategory === 'all' ? 'Все категории' : selectedCategory
+    selectedCategory === 'all' 
+      ? 'Все категории' 
+      : selectedCategory === 'null'
+      ? 'Прочее'
+      : categories.find((c) => c.id === selectedCategory)?.name || 'Категория'
   
   const accountLabel =
     selectedAccountId === 'all'
@@ -207,9 +211,10 @@ export const TransactionsFiltersMobile = ({
                 onChange={handleLocalCategoryChange}
               >
                 <MenuItem value="all">Все категории</MenuItem>
+                <MenuItem value="null">Прочее</MenuItem>
                 {categories.map((category) => (
-                  <MenuItem key={category} value={category}>
-                    {category}
+                  <MenuItem key={category.id} value={category.id}>
+                    {category.name}
                   </MenuItem>
                 ))}
               </Select>

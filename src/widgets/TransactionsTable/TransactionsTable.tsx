@@ -60,8 +60,11 @@ export const TransactionsTable = () => {
   // Фильтрация по категории на клиенте (если нужно)
   const filteredTransactions =
     data?.data.filter(
-      (transaction) =>
-        selectedCategory === 'all' || transaction.category === selectedCategory
+      (transaction) => {
+        if (selectedCategory === 'all') return true
+        if (selectedCategory === 'null') return !transaction.category
+        return transaction.category?.id === selectedCategory
+      }
     ) || []
 
   if (error) {

@@ -8,11 +8,16 @@ export interface Account {
   currency: Currency
 }
 
+export interface Category {
+  id: string
+  name: string
+}
+
 export interface Transaction {
   id: string
   username: string
   type: TransactionType
-  category: string
+  category: Category | null
   amount: number
   account_id: string
   account: Account
@@ -43,7 +48,7 @@ export interface TransactionsFilters extends Record<string, unknown> {
 }
 
 export interface CategoriesResponse {
-  categories: string[]
+  categories: Category[]
 }
 
 export interface AccountWithDefault {
@@ -58,7 +63,7 @@ export interface AccountsResponse {
 }
 
 export interface UpdateTransactionRequest {
-  category?: string
+  categoryId?: string | null
   amount?: number
   comment?: string
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Box, Typography, ListItem, Divider, IconButton } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
-import type { Transaction } from '@/entities/Transaction'
+import type { Transaction, Category } from '@/entities/Transaction'
 import { formatAmount, formatDate } from '@/shared/helpers'
 import { EditTransactionModal } from './EditTransactionModal'
 import { DeleteTransactionModal } from './DeleteTransactionModal'
@@ -10,7 +10,7 @@ import { DeleteTransactionModal } from './DeleteTransactionModal'
 interface TransactionCardProps {
   transaction: Transaction
   showDivider?: boolean
-  categories: string[]
+  categories: Category[]
 }
 
 export const TransactionCard = ({ 
@@ -41,7 +41,7 @@ export const TransactionCard = ({
           }}
         >
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {transaction.category}
+            {transaction.category?.name || 'Прочее'}
           </Typography>
           <Typography
             variant="subtitle1"
