@@ -19,6 +19,10 @@ export const useGetTransactions = (filters?: TransactionsFilters) => {
       if (filters?.startDate) params.append('startDate', filters.startDate)
       if (filters?.endDate) params.append('endDate', filters.endDate)
       if (filters?.accountId) params.append('accountId', filters.accountId)
+      if (filters?.categoryId !== undefined) {
+        // Для categoryId нужно передавать null как 'null', а не пропускать
+        params.append('categoryId', filters.categoryId === null ? 'null' : filters.categoryId)
+      }
       if (filters?.page) params.append('page', filters.page.toString())
       if (filters?.limit) params.append('limit', filters.limit.toString())
       

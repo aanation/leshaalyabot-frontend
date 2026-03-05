@@ -54,12 +54,12 @@ export const TransactionsFiltersDesktop = ({
           onChange={handleCategoryChange}
         >
           <MenuItem value="all">Все категории</MenuItem>
-          <MenuItem value="null">Прочее</MenuItem>
           {categories.map((category) => (
             <MenuItem key={category.id} value={category.id}>
               {category.name}
             </MenuItem>
           ))}
+          <MenuItem value="null">Прочее</MenuItem>
         </Select>
       </FormControl>
 

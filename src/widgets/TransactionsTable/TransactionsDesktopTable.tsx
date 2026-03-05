@@ -85,7 +85,13 @@ export const TransactionsDesktopTable = ({
                     size="small"
                   />
                 </TableCell>
-                <TableCell>{transaction.category?.name || 'Прочее'}</TableCell>
+                <TableCell>
+                  {transaction.type === 'expense'
+                    ? transaction.category?.name || 'Прочее'
+                    : transaction.type === 'topup'
+                    ? 'Пополнение'
+                    : 'Коррекция'}
+                </TableCell>
                 <TableCell
                   sx={{
                     fontWeight: 'bold',

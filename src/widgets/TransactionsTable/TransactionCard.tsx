@@ -41,7 +41,11 @@ export const TransactionCard = ({
           }}
         >
           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {transaction.category?.name || 'Прочее'}
+            {transaction.type === 'expense'
+              ? transaction.category?.name || 'Прочее'
+              : transaction.type === 'topup'
+              ? 'Пополнение'
+              : 'Коррекция'}
           </Typography>
           <Typography
             variant="subtitle1"

@@ -115,12 +115,12 @@ export const EditTransactionModal = ({
                 label="Категория"
                 onChange={(e) => setCategory(e.target.value)}
               >
-                <MenuItem value="null">Прочее</MenuItem>
                 {categories.map((cat) => (
                   <MenuItem key={cat.id} value={cat.id}>
                     {cat.name}
                   </MenuItem>
                 ))}
+                <MenuItem value="null">Прочее</MenuItem>
               </Select>
             </FormControl>
           )}

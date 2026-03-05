@@ -36,6 +36,11 @@ export const TransactionsTable = () => {
     startDate: startDate ? startDate.toISOString() : undefined,
     endDate: endDate ? endDate.toISOString() : undefined,
     accountId: selectedAccountId !== 'all' ? selectedAccountId : undefined,
+    categoryId: selectedCategory === 'all' 
+      ? undefined 
+      : selectedCategory === 'null' 
+      ? null 
+      : selectedCategory,
   })
 
   const handleChangePage = (_event: unknown, newPage: number) => {
@@ -56,16 +61,6 @@ export const TransactionsTable = () => {
     setSelectedAccountId(accountId)
     setPage(0)
   }
-
-  // Фильтрация по категории на клиенте (если нужно)
-  const filteredTransactions =
-    data?.data.filter(
-      (transaction) => {
-        if (selectedCategory === 'all') return true
-        if (selectedCategory === 'null') return !transaction.category
-        return transaction.category?.id === selectedCategory
-      }
-    ) || []
 
   if (error) {
     return (
@@ -96,13 +91,13 @@ export const TransactionsTable = () => {
         {/* Desktop: Таблица, Mobile: Список */}
         {isMobile ? (
           <TransactionsMobileList
-            transactions={filteredTransactions}
+            transactions={data?.data || []}
             isLoading={isLoading}
             categories={categoriesData?.categories || []}
           />
         ) : (
           <TransactionsDesktopTable
-            transactions={filteredTransactions}
+            transactions={data?.data || []}
             isLoading={isLoading}
             categories={categoriesData?.categories || []}
           />
