@@ -24,6 +24,7 @@ export const TransactionsTable = () => {
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedAccountId, setSelectedAccountId] = useState<string>('all')
+  const [selectedType, setSelectedType] = useState<string>('all')
   const [startDate, setStartDate] = useState<Dayjs | null>(null)
   const [endDate, setEndDate] = useState<Dayjs | null>(null)
 
@@ -41,6 +42,7 @@ export const TransactionsTable = () => {
       : selectedCategory === 'null' 
       ? null 
       : selectedCategory,
+    type: selectedType !== 'all' ? (selectedType as 'expense' | 'topup' | 'correction') : undefined,
   })
 
   const handleChangePage = (_event: unknown, newPage: number) => {
@@ -62,6 +64,11 @@ export const TransactionsTable = () => {
     setPage(0)
   }
 
+  const handleTypeChange = (type: string) => {
+    setSelectedType(type)
+    setPage(0)
+  }
+
   if (error) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
@@ -79,6 +86,8 @@ export const TransactionsTable = () => {
           onCategoryChange={handleCategoryChange}
           selectedAccountId={selectedAccountId}
           onAccountChange={handleAccountChange}
+          selectedType={selectedType}
+          onTypeChange={handleTypeChange}
           startDate={startDate}
           onStartDateChange={setStartDate}
           endDate={endDate}

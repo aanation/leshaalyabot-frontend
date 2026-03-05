@@ -25,6 +25,8 @@ interface TransactionsFiltersMobileProps {
   onCategoryChange: (category: string) => void
   selectedAccountId: string
   onAccountChange: (accountId: string) => void
+  selectedType: string
+  onTypeChange: (type: string) => void
   startDate: Dayjs | null
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null
@@ -38,6 +40,8 @@ export const TransactionsFiltersMobile = ({
   onCategoryChange,
   selectedAccountId,
   onAccountChange,
+  selectedType,
+  onTypeChange,
   startDate,
   onStartDateChange,
   endDate,
@@ -50,6 +54,7 @@ export const TransactionsFiltersMobile = ({
   // Локальный стейт для drawer
   const [localCategory, setLocalCategory] = useState(selectedCategory)
   const [localAccountId, setLocalAccountId] = useState(selectedAccountId)
+  const [localType, setLocalType] = useState(selectedType)
   const [localStartDate, setLocalStartDate] = useState(startDate)
   const [localEndDate, setLocalEndDate] = useState(endDate)
 
@@ -58,10 +63,11 @@ export const TransactionsFiltersMobile = ({
     if (drawerOpen) {
       setLocalCategory(selectedCategory)
       setLocalAccountId(selectedAccountId)
+      setLocalType(selectedType)
       setLocalStartDate(startDate)
       setLocalEndDate(endDate)
     }
-  }, [drawerOpen, selectedCategory, selectedAccountId, startDate, endDate])
+  }, [drawerOpen, selectedCategory, selectedAccountId, selectedType, startDate, endDate])
 
   const handleLocalCategoryChange = (event: SelectChangeEvent) => {
     setLocalCategory(event.target.value)
@@ -71,9 +77,14 @@ export const TransactionsFiltersMobile = ({
     setLocalAccountId(event.target.value)
   }
 
+  const handleLocalTypeChange = (event: SelectChangeEvent) => {
+    setLocalType(event.target.value)
+  }
+
   const handleApply = () => {
     onCategoryChange(localCategory)
     onAccountChange(localAccountId)
+    onTypeChange(localType)
     onStartDateChange(localStartDate)
     onEndDateChange(localEndDate)
     setDrawerOpen(false)
@@ -82,6 +93,7 @@ export const TransactionsFiltersMobile = ({
   const handleReset = () => {
     onCategoryChange('all')
     onAccountChange('all')
+    onTypeChange('all')
     onStartDateChange(null)
     onEndDateChange(null)
     setDrawerOpen(false)
@@ -93,6 +105,10 @@ export const TransactionsFiltersMobile = ({
 
   const handleAccountDelete = () => {
     onAccountChange('all')
+  }
+
+  const handleTypeDelete = () => {
+    onTypeChange('all')
   }
 
   const handleStartDateDelete = () => {
@@ -115,10 +131,20 @@ export const TransactionsFiltersMobile = ({
       ? 'Все счета'
       : accounts.find((a) => a.id === selectedAccountId)?.name || 'Счет'
 
+  const typeLabel =
+    selectedType === 'all'
+      ? 'Все типы'
+      : selectedType === 'expense'
+      ? 'Расходы'
+      : selectedType === 'topup'
+      ? 'Пополнения'
+      : 'Коррекции'
+
   // Проверка, применены ли какие-либо фильтры
   const hasActiveFilters =
     selectedCategory !== 'all' ||
     selectedAccountId !== 'all' ||
+    selectedType !== 'all' ||
     startDate !== null ||
     endDate !== null
 
@@ -145,6 +171,14 @@ export const TransactionsFiltersMobile = ({
             color='info'
             label={accountLabel}
             onDelete={selectedAccountId !== 'all' ? handleAccountDelete : undefined}
+            size="small"
+          />
+
+          {/* Тип */}
+          <Chip
+            color='info'
+            label={typeLabel}
+            onDelete={selectedType !== 'all' ? handleTypeDelete : undefined}
             size="small"
           />
 
@@ -235,6 +269,22 @@ export const TransactionsFiltersMobile = ({
                     {account.name}
                   </MenuItem>
                 ))}
+              </Select>
+            </FormControl>
+
+            {/* Тип */}
+            <FormControl fullWidth>
+              <InputLabel>Тип</InputLabel>
+              <Select
+                value={localType}
+                label="Тип"
+                size="small"
+                onChange={handleLocalTypeChange}
+              >
+                <MenuItem value="all">Все типы</MenuItem>
+                <MenuItem value="expense">Расходы</MenuItem>
+                <MenuItem value="topup">Пополнения</MenuItem>
+                <MenuItem value="correction">Коррекции</MenuItem>
               </Select>
             </FormControl>
 

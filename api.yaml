@@ -309,7 +309,13 @@ paths:
           name: categoryId
           schema:
             type: string
-          description: ID категории для фильтрации
+          description: ID категории для фильтрации (для расходов). Значение "null" фильтрует транзакции без категории
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [expense, topup, correction]
+          description: Тип транзакции. Если указан тип отличный от "expense", фильтр categoryId игнорируется
         - in: query
           name: page
           schema:

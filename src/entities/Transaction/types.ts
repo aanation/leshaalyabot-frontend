@@ -44,6 +44,7 @@ export interface TransactionsFilters extends Record<string, unknown> {
   endDate?: string
   accountId?: string
   categoryId?: string | null
+  type?: TransactionType
   page?: number
   limit?: number
 }

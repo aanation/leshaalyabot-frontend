@@ -9,6 +9,8 @@ interface TransactionsFiltersProps {
   onCategoryChange: (category: string) => void
   selectedAccountId: string
   onAccountChange: (accountId: string) => void
+  selectedType: string
+  onTypeChange: (type: string) => void
   startDate: Dayjs | null
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null

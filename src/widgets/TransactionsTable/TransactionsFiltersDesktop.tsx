@@ -15,6 +15,8 @@ interface TransactionsFiltersDesktopProps {
   onCategoryChange: (category: string) => void
   selectedAccountId: string
   onAccountChange: (accountId: string) => void
+  selectedType: string
+  onTypeChange: (type: string) => void
   startDate: Dayjs | null
   onStartDateChange: (date: Dayjs | null) => void
   endDate: Dayjs | null
@@ -28,6 +30,8 @@ export const TransactionsFiltersDesktop = ({
   onCategoryChange,
   selectedAccountId,
   onAccountChange,
+  selectedType,
+  onTypeChange,
   startDate,
   onStartDateChange,
   endDate,
@@ -41,6 +45,10 @@ export const TransactionsFiltersDesktop = ({
 
   const handleAccountChange = (event: SelectChangeEvent) => {
     onAccountChange(event.target.value)
+  }
+
+  const handleTypeChange = (event: SelectChangeEvent) => {
+    onTypeChange(event.target.value)
   }
 
   return (
@@ -77,6 +85,21 @@ export const TransactionsFiltersDesktop = ({
               {account.name}
             </MenuItem>
           ))}
+        </Select>
+      </FormControl>
+
+      <FormControl sx={{ minWidth: 200 }}>
+        <InputLabel>Тип</InputLabel>
+        <Select
+          value={selectedType}
+          label="Тип"
+          size="small"
+          onChange={handleTypeChange}
+        >
+          <MenuItem value="all">Все типы</MenuItem>
+          <MenuItem value="expense">Расходы</MenuItem>
+          <MenuItem value="topup">Пополнения</MenuItem>
+          <MenuItem value="correction">Коррекции</MenuItem>
         </Select>
       </FormControl>
 

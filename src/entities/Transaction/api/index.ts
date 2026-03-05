@@ -23,6 +23,7 @@ export const useGetTransactions = (filters?: TransactionsFilters) => {
         // Для categoryId нужно передавать null как 'null', а не пропускать
         params.append('categoryId', filters.categoryId === null ? 'null' : filters.categoryId)
       }
+      if (filters?.type) params.append('type', filters.type)
       if (filters?.page) params.append('page', filters.page.toString())
       if (filters?.limit) params.append('limit', filters.limit.toString())
       
