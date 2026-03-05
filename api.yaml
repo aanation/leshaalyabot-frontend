@@ -164,6 +164,44 @@ components:
       required:
         - accounts
 
+    ExpensesAnalyticsResponse:
+      type: object
+      properties:
+        expensesAnalytics:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                oneOf:
+                  - $ref: '#/components/schemas/Category'
+                  - type: "null"
+                description: Категория расходов или null для "Прочего"
+              total:
+                type: number
+                description: Сумма расходов по категории
+              percent:
+                type: number
+                description: Процент от общей суммы расходов (0-100)
+        totalExpenses:
+          type: number
+          description: Общая сумма расходов с учетом фильтров
+        totalTopups:
+          type: number
+          description: Общая сумма пополнений с учетом фильтров
+        totalCorrections:
+          type: number
+          description: Общая сумма коррекций с учетом фильтров
+        balance:
+          type: number
+          description: Текущий баланс счета
+      required:
+        - expensesAnalytics
+        - totalExpenses
+        - totalTopups
+        - totalCorrections
+        - balance
+
     UpdateTransactionRequest:
       type: object
       properties:
@@ -217,6 +255,12 @@ components:
         totalExpenses:
           type: number
           description: Общая сумма расходов (абсолютное значение) с учетом фильтров
+        totalTopups:
+          type: number
+          description: Общая сумма пополнений с учетом фильтров
+        totalCorrections:
+          type: number
+          description: Общая сумма коррекций с учетом фильтров
         account:
           $ref: '#/components/schemas/Account'
           description: Счет по которому были получены транзакции
@@ -225,6 +269,8 @@ components:
       required:
         - data
         - totalExpenses
+        - totalTopups
+        - totalCorrections
         - account
         - pagination
 
@@ -470,6 +516,50 @@ paths:
                     type: number
                 required:
                   - telegramId
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /analytics/expenses:
+    get:
+      summary: Аналитика расходов по категориям
+      description: Возвращает аналитику расходов по категориям с процентами и общие суммы
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          description: Начало диапазона дат
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          description: Конец диапазона дат
+        - in: query
+          name: accountId
+          schema:
+            type: string
+          description: ID счета для фильтрации (если не указан - используется дефолтный)
+      responses:
+        '200':
+          description: Аналитика расходов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpensesAnalyticsResponse'
+        '400':
+          description: Не настроен счет по умолчанию
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Не авторизован
           content:

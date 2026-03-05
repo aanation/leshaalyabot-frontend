@@ -23,7 +23,7 @@ export const TransactionsTable = () => {
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
-  const [selectedAccountId, setSelectedAccountId] = useState<string>('')
+  const [selectedAccountId, setSelectedAccountId] = useState<string>('default')
   const [selectedType, setSelectedType] = useState<string>('all')
   const [startDate, setStartDate] = useState<Dayjs | null>(null)
   const [endDate, setEndDate] = useState<Dayjs | null>(null)
@@ -35,8 +35,8 @@ export const TransactionsTable = () => {
     page: page + 1,
     limit: rowsPerPage,
     startDate: startDate ? startDate.toISOString() : undefined,
-    endDate: endDate ? endDate.toISOString() : undefined,
-    accountId: selectedAccountId || undefined,
+    endDate: endDate ? endDate.hour(23).minute(59).second(59).millisecond(999).toISOString() : undefined,
+    accountId: selectedAccountId !== 'default' ? selectedAccountId : undefined,
     categoryId: selectedCategory === 'all' 
       ? undefined 
       : selectedCategory === 'null' 
@@ -97,11 +97,17 @@ export const TransactionsTable = () => {
         />
         <Divider sx={{ mb: 3 }} />
 
-        {/* Сумма расходов */}
+        {/* Сумма расходов, пополнений и коррекций */}
         {data && (
-          <Box sx={{ mb: 2 }}>
+          <Box sx={{ mb: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
             <Typography variant="body2" color="text.secondary">
-              Сумма расходов: {Math.abs(data.totalExpenses).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} {data.account.currency === 'RUB' ? '₽' : data.account.currency === 'EUR' ? '€' : data.account.currency === 'USD' ? '$' : 'RSD'}
+              Сумма расходов: {Math.abs(data.totalExpenses || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} {data.account.currency === 'RUB' ? '₽' : data.account.currency === 'EUR' ? '€' : data.account.currency === 'USD' ? '$' : 'RSD'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Сумма пополнений: {Math.abs(data.totalTopups || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} {data.account.currency === 'RUB' ? '₽' : data.account.currency === 'EUR' ? '€' : data.account.currency === 'USD' ? '$' : 'RSD'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Сумма коррекций: {(data.totalCorrections || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} {data.account.currency === 'RUB' ? '₽' : data.account.currency === 'EUR' ? '€' : data.account.currency === 'USD' ? '$' : 'RSD'}
             </Typography>
           </Box>
         )}

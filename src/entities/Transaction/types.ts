@@ -38,6 +38,8 @@ export interface TransactionsResponse {
   data: Transaction[]
   pagination: Pagination
   totalExpenses: number
+  totalTopups: number
+  totalCorrections: number
   account: Account
 }
 
