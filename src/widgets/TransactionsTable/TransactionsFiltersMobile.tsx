@@ -92,7 +92,7 @@ export const TransactionsFiltersMobile = ({
 
   const handleReset = () => {
     onCategoryChange('all')
-    onAccountChange('all')
+    onAccountChange('')
     onTypeChange('all')
     onStartDateChange(null)
     onEndDateChange(null)
@@ -104,7 +104,7 @@ export const TransactionsFiltersMobile = ({
   }
 
   const handleAccountDelete = () => {
-    onAccountChange('all')
+    onAccountChange('')
   }
 
   const handleTypeDelete = () => {
@@ -127,7 +127,7 @@ export const TransactionsFiltersMobile = ({
       : categories.find((c) => c.id === selectedCategory)?.name || 'Категория'
   
   const accountLabel =
-    selectedAccountId === 'all'
+    !selectedAccountId
       ? 'По умолчанию'
       : accounts.find((a) => a.id === selectedAccountId)?.name || 'Счет'
 
@@ -143,7 +143,7 @@ export const TransactionsFiltersMobile = ({
   // Проверка, применены ли какие-либо фильтры
   const hasActiveFilters =
     selectedCategory !== 'all' ||
-    selectedAccountId !== 'all' ||
+    !!selectedAccountId ||
     selectedType !== 'all' ||
     startDate !== null ||
     endDate !== null
@@ -167,7 +167,7 @@ export const TransactionsFiltersMobile = ({
           />
 
           {/* Счет */}
-          {selectedAccountId !== 'all' && (
+          {selectedAccountId && (
             <Chip
               color='info'
               label={accountLabel}
@@ -265,7 +265,7 @@ export const TransactionsFiltersMobile = ({
                 size="small"
                 onChange={handleLocalAccountChange}
               >
-                <MenuItem value="all">По умолчанию</MenuItem>
+                <MenuItem value="">По умолчанию</MenuItem>
                 {accounts.map((account) => (
                   <MenuItem key={account.id} value={account.id}>
                     {account.name}

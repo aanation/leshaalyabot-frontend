@@ -23,7 +23,7 @@ export const TransactionsTable = () => {
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
-  const [selectedAccountId, setSelectedAccountId] = useState<string>('all')
+  const [selectedAccountId, setSelectedAccountId] = useState<string>('')
   const [selectedType, setSelectedType] = useState<string>('all')
   const [startDate, setStartDate] = useState<Dayjs | null>(null)
   const [endDate, setEndDate] = useState<Dayjs | null>(null)
@@ -36,7 +36,7 @@ export const TransactionsTable = () => {
     limit: rowsPerPage,
     startDate: startDate ? startDate.toISOString() : undefined,
     endDate: endDate ? endDate.toISOString() : undefined,
-    accountId: selectedAccountId !== 'all' ? selectedAccountId : undefined,
+    accountId: selectedAccountId || undefined,
     categoryId: selectedCategory === 'all' 
       ? undefined 
       : selectedCategory === 'null' 
