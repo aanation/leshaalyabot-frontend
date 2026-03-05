@@ -78,6 +78,7 @@ export const TransactionsFiltersDesktop = ({
           label="Счет"
           size="small"
           onChange={handleAccountChange}
+          displayEmpty
         >
           <MenuItem value="">По умолчанию</MenuItem>
           {accounts.map((account) => (

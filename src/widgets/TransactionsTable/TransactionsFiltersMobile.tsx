@@ -264,6 +264,7 @@ export const TransactionsFiltersMobile = ({
                 label="Счет"
                 size="small"
                 onChange={handleLocalAccountChange}
+                displayEmpty
               >
                 <MenuItem value="">По умолчанию</MenuItem>
                 {accounts.map((account) => (
