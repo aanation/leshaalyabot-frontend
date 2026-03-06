@@ -202,6 +202,221 @@ components:
         - totalCorrections
         - balance
 
+    ExpenseLimit:
+      type: object
+      properties:
+        id:
+          type: string
+        account_id:
+          type: string
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        total_expenses_limit:
+          type: number
+          minimum: 0.01
+        warning_threshold:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        name:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - account_id
+        - start_date
+        - end_date
+        - total_expenses_limit
+        - created_at
+
+    ExpenseLimitCategory:
+      type: object
+      properties:
+        id:
+          type: string
+        expense_limit_id:
+          type: string
+        category_id:
+          type: string
+          nullable: true
+        amount_limit:
+          type: number
+          minimum: 0.01
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - expense_limit_id
+        - amount_limit
+        - created_at
+
+    ExpenseLimitWithCategories:
+      allOf:
+        - $ref: '#/components/schemas/ExpenseLimit'
+        - type: object
+          properties:
+            categories:
+              type: array
+              items:
+                $ref: '#/components/schemas/ExpenseLimitCategory'
+          required:
+            - categories
+
+    CreateExpenseLimitRequest:
+      type: object
+      properties:
+        account_id:
+          type: string
+          description: ID счета (если не указан - используется дефолтный)
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        total_expenses_limit:
+          type: number
+          minimum: 0.01
+        warning_threshold:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        name:
+          type: string
+          nullable: true
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              category_id:
+                type: string
+                nullable: true
+              amount_limit:
+                type: number
+                minimum: 0.01
+            required:
+              - category_id
+              - amount_limit
+      required:
+        - start_date
+        - end_date
+        - total_expenses_limit
+
+    UpdateExpenseLimitRequest:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        total_expenses_limit:
+          type: number
+          minimum: 0.01
+        warning_threshold:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100
+        name:
+          type: string
+          nullable: true
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              category_id:
+                type: string
+                nullable: true
+              amount_limit:
+                type: number
+                minimum: 0.01
+            required:
+              - category_id
+              - amount_limit
+
+    ExpenseLimitsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseLimit'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 100
+          required:
+            - page
+            - limit
+      required:
+        - data
+        - pagination
+
+    ExpenseLimitStatus:
+      type: object
+      properties:
+        limit:
+          $ref: '#/components/schemas/ExpenseLimitWithCategories'
+        total_spent:
+          type: number
+        total_percentage:
+          type: number
+        is_exceeded:
+          type: boolean
+        is_warning:
+          type: boolean
+        category_statuses:
+          type: array
+          items:
+            type: object
+            properties:
+              category_id:
+                type: string
+                nullable: true
+              category_name:
+                type: string
+              amount_limit:
+                type: number
+              spent:
+                type: number
+              percentage:
+                type: number
+              is_exceeded:
+                type: boolean
+            required:
+              - category_name
+              - amount_limit
+              - spent
+              - percentage
+              - is_exceeded
+      required:
+        - limit
+        - total_spent
+        - total_percentage
+        - is_exceeded
+        - is_warning
+        - category_statuses
+
     UpdateTransactionRequest:
       type: object
       properties:
@@ -566,3 +781,183 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /expense-limits:
+    get:
+      summary: Получить список лимитов расходов
+      description: Возвращает все лимиты для указанного счета с опциональной фильтрацией по дате
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: accountId
+          schema:
+            type: string
+          description: ID счета (если не указан - используется дефолтный)
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date-time
+          description: Дата для фильтрации (возвращает только лимиты, покрывающие эту дату)
+        - in: query
+          name: page
+          schema:
+            type: string
+            default: "1"
+          description: Номер страницы для пагинации
+        - in: query
+          name: limit
+          schema:
+            type: string
+            default: "20"
+          description: Количество элементов на странице (макс 100)
+      responses:
+        '200':
+          description: Список лимитов расходов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseLimitsResponse'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Создать новый лимит расходов
+      description: Создает новый лимит с категориями
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExpenseLimitRequest'
+      responses:
+        '201':
+          description: Лимит успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseLimitWithCategories'
+        '400':
+          description: Некорректные данные запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /expense-limits/{id}:
+    patch:
+      summary: Обновить лимит расходов
+      description: Частично обновляет лимит расходов и/или его категории
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID лимита
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExpenseLimitRequest'
+      responses:
+        '200':
+          description: Лимит успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseLimitWithCategories'
+        '400':
+          description: Некорректные данные запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Лимит не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Удалить лимит расходов
+      description: Удаляет лимит расходов и все связанные с ним категории
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID лимита
+      responses:
+        '204':
+          description: Лимит успешно удален
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Лимит не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /expense-limits/{id}/status:
+    get:
+      summary: Получить статус лимита
+      description: Возвращает детальную информацию о текущем состоянии лимита - сколько потрачено, процент использования, превышения по общему лимиту и по каждой категории
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID лимита
+      responses:
+        '200':
+          description: Статус лимита
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseLimitStatus'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Лимит не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+

@@ -6,6 +6,8 @@ const LoadingPage = lazy(() => import('@/pages/LoadingPage'))
 const WelcomePage = lazy(() => import('@/pages/WelcomePage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const TransactionsPage = lazy(() => import('@/pages/TransactionsPage'))
+const LimitsPage = lazy(() => import('@/pages/LimitsPage'))
+const CreateLimitPage = lazy(() => import('@/pages/CreateLimitPage'))
 
 export const loadingPage = <LoadingPage />
 
@@ -32,5 +34,17 @@ export const privateRoutes: Routes = [
     title: 'Транзакции',
     to: ROUTES_DICTIONARY.transactions,
     element: <TransactionsPage />,
+  },
+  {
+    caption: 'LimitsPage',
+    title: 'Лимиты',
+    to: ROUTES_DICTIONARY.limits,
+    element: <LimitsPage />,
+  },
+  {
+    caption: 'CreateLimitPage',
+    title: 'Создание лимита',
+    to: ROUTES_DICTIONARY.createLimit,
+    element: <CreateLimitPage />,
   },
 ]

@@ -1,6 +1,8 @@
 export const ROUTES_DICTIONARY = {
   dashboard: '/',
   transactions: '/transactions',
+  limits: '/limits',
+  createLimit: '/limits/create',
   welcome: '/welcome',
 } as const
 
