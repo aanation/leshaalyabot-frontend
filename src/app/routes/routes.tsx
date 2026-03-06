@@ -9,6 +9,7 @@ const TransactionsPage = lazy(() => import('@/pages/TransactionsPage'))
 const LimitsPage = lazy(() => import('@/pages/LimitsPage'))
 const CreateLimitPage = lazy(() => import('@/pages/CreateLimitPage'))
 const EditLimitPage = lazy(() => import('@/pages/EditLimitPage'))
+const LimitStatusPage = lazy(() => import('@/pages/LimitStatusPage'))
 
 export const loadingPage = <LoadingPage />
 
@@ -56,6 +57,15 @@ export const privateRoutes: Routes = [
     title: 'Редактирование лимита',
     to: ROUTES_DICTIONARY.editLimit,
     element: <EditLimitPage />,
+    layoutProps: {
+      showBackButton: true,
+    },
+  },
+  {
+    caption: 'LimitStatusPage',
+    title: 'Статус лимита расходов',
+    to: ROUTES_DICTIONARY.limitStatus,
+    element: <LimitStatusPage />,
     layoutProps: {
       showBackButton: true,
     },

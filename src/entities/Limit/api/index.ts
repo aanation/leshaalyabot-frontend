@@ -5,7 +5,8 @@ import type {
   LimitsFilters, 
   CreateExpenseLimitRequest,
   UpdateExpenseLimitRequest,
-  ExpenseLimitWithCategories 
+  ExpenseLimitWithCategories,
+  ExpenseLimitStatusResponse
 } from '../types'
 
 export const limitKeys = {
@@ -84,5 +85,13 @@ export const useDeleteLimit = () => {
       // Инвалидируем список лимитов
       queryClient.invalidateQueries({ queryKey: limitKeys.lists() })
     },
+  })
+}
+
+export const useGetLimitStatus = (id: string) => {
+  return useQuery({
+    queryKey: [...limitKeys.detail(id), 'status'],
+    queryFn: () => get<ExpenseLimitStatusResponse>(`/expense-limits/${id}/status`),
+    enabled: !!id,
   })
 }

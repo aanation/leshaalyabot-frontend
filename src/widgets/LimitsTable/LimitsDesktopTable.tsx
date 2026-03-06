@@ -36,6 +36,10 @@ export const LimitsDesktopTable = ({ limits, isLoading }: LimitsDesktopTableProp
     navigate(`/limits/${id}/edit`)
   }
 
+  const handleView = (id: string) => {
+    navigate(`/limits/${id}/status`)
+  }
+
   const handleDeleteClick = (limit: ExpenseLimit) => {
     setLimitToDelete(limit)
     setDeleteDialogOpen(true)
@@ -101,7 +105,7 @@ export const LimitsDesktopTable = ({ limits, isLoading }: LimitsDesktopTableProp
                 {limit.total_expenses_limit.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}
               </TableCell>
               <TableCell align="center">
-                <IconButton size="small" color="primary">
+                <IconButton size="small" color="primary" onClick={() => handleView(limit.id)}>
                   <VisibilityIcon fontSize="small" />
                 </IconButton>
                 <IconButton size="small" color="primary" onClick={() => handleEdit(limit.id)}>

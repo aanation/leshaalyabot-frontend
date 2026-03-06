@@ -4,6 +4,7 @@ export const ROUTES_DICTIONARY = {
   limits: '/limits',
   createLimit: '/limits/create',
   editLimit: '/limits/:id/edit',
+  limitStatus: '/limits/:id/status',
   welcome: '/welcome',
 } as const
 

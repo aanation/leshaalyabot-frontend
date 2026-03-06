@@ -1,3 +1,5 @@
+import type { Account } from '@/entities/Transaction/types'
+
 export interface ExpenseLimit {
   id: string
   account_id: string
@@ -63,4 +65,27 @@ export interface UpdateExpenseLimitRequest {
     category_id: string | null
     amount_limit: number
   }>
+}
+
+export interface CategoryLimitStatus {
+  category_id: string | null
+  category_name: string
+  amount_limit: number
+  spent: number
+  percentage: number
+  is_exceeded: boolean
+}
+
+export interface ExpenseLimitStatus {
+  limit: ExpenseLimitWithCategories
+  total_spent: number
+  total_percentage: number
+  is_exceeded: boolean
+  is_warning: boolean
+  category_statuses: CategoryLimitStatus[]
+}
+
+export interface ExpenseLimitStatusResponse {
+  data: ExpenseLimitStatus
+  account: Account
 }

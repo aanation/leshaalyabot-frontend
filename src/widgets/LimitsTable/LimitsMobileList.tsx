@@ -32,6 +32,10 @@ export const LimitsMobileList = ({ limits, isLoading }: LimitsMobileListProps) =
     navigate(`/limits/${id}/edit`)
   }
 
+  const handleView = (id: string) => {
+    navigate(`/limits/${id}/status`)
+  }
+
   const handleDeleteClick = (limit: ExpenseLimit) => {
     setLimitToDelete(limit)
     setDeleteDialogOpen(true)
@@ -84,7 +88,7 @@ export const LimitsMobileList = ({ limits, isLoading }: LimitsMobileListProps) =
                 {limit.name || 'Без названия'}
               </Typography>
               <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <IconButton size="small" color="primary">
+                <IconButton size="small" color="primary" onClick={() => handleView(limit.id)}>
                   <VisibilityIcon fontSize="small" />
                 </IconButton>
                 <IconButton size="small" color="primary" onClick={() => handleEdit(limit.id)}>
