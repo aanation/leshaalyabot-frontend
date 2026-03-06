@@ -26,7 +26,7 @@ export const guestRoutes: Routes = [
 export const privateRoutes: Routes = [
   {
     caption: 'DashboardPage',
-    title: 'Дашборд',
+    title: 'Аналитика',
     to: ROUTES_DICTIONARY.dashboard,
     element: <DashboardPage />,
   },

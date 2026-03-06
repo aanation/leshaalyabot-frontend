@@ -13,6 +13,7 @@ import { PieChart } from '@mui/x-charts/PieChart'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import type { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import 'dayjs/locale/ru'
 import { useGetExpensesAnalytics } from '@/entities/Analytics'
 import { useGetAccounts } from '@/entities/Transaction'
@@ -39,8 +40,8 @@ export const AnalyticsDashboard = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   const [selectedAccountId, setSelectedAccountId] = useState<string>('default')
-  const [startDate, setStartDate] = useState<Dayjs | null>(null)
-  const [endDate, setEndDate] = useState<Dayjs | null>(null)
+  const [startDate, setStartDate] = useState<Dayjs | null>(dayjs().startOf('month'))
+  const [endDate, setEndDate] = useState<Dayjs | null>(dayjs().endOf('month'))
 
   const { data: accountsData } = useGetAccounts()
   const { data, isLoading, error } = useGetExpensesAnalytics({
@@ -61,12 +62,8 @@ export const AnalyticsDashboard = () => {
     )
   }
 
-  // Получаем валюту из выбранного счета или дефолтного
-  const selectedAccount = selectedAccountId !== 'default'
-    ? accountsData?.accounts.find(a => a.id === selectedAccountId)
-    : accountsData?.accounts.find(a => a.isDefault)
-  
-  const currency = selectedAccount?.currency || 'RUB'
+  // Получаем валюту из счета в ответе аналитики
+  const currency = data?.account?.currency || 'RUB'
   const currencySymbol = getCurrencySymbol(currency)
 
   // Формируем данные для PieChart
@@ -93,8 +90,10 @@ export const AnalyticsDashboard = () => {
       parts.push('За все время')
     }
     
-    if (selectedAccountId !== 'default' && selectedAccount) {
-      parts.push(selectedAccount.name)
+    if (selectedAccountId !== 'default' && data?.account) {
+      parts.push(data.account.name)
+    } else if (data?.account) {
+      parts.push(data.account.name)
     } else {
       parts.push('Счет: по умолчанию')
     }

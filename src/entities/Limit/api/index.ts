@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { get, post, patch } from '@/shared/api'
+import { get, post, patch, del } from '@/shared/api'
 import type { 
   ExpenseLimitsResponse, 
   LimitsFilters, 
@@ -69,6 +69,20 @@ export const useUpdateLimit = () => {
       // Инвалидируем списки и конкретный лимит
       queryClient.invalidateQueries({ queryKey: limitKeys.lists() })
       queryClient.invalidateQueries({ queryKey: limitKeys.detail(variables.id) })
+    },
+  })
+}
+
+export const useDeleteLimit = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => {
+      return del(`/expense-limits/${id}`)
+    },
+    onSuccess: () => {
+      // Инвалидируем список лимитов
+      queryClient.invalidateQueries({ queryKey: limitKeys.lists() })
     },
   })
 }

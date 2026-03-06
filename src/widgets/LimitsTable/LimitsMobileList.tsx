@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Box,
   Card,
@@ -12,6 +13,8 @@ import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { useNavigate } from 'react-router-dom'
 import type { ExpenseLimit } from '@/entities/Limit'
+import { useDeleteLimit } from '@/entities/Limit/api'
+import { DeleteLimitDialog } from './DeleteLimitDialog'
 import dayjs from 'dayjs'
 
 interface LimitsMobileListProps {
@@ -21,9 +24,36 @@ interface LimitsMobileListProps {
 
 export const LimitsMobileList = ({ limits, isLoading }: LimitsMobileListProps) => {
   const navigate = useNavigate()
+  const { mutate: deleteLimit, isPending: isDeleting } = useDeleteLimit()
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [limitToDelete, setLimitToDelete] = useState<ExpenseLimit | null>(null)
 
   const handleEdit = (id: string) => {
     navigate(`/limits/${id}/edit`)
+  }
+
+  const handleDeleteClick = (limit: ExpenseLimit) => {
+    setLimitToDelete(limit)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = () => {
+    if (limitToDelete) {
+      deleteLimit(limitToDelete.id, {
+        onSuccess: () => {
+          setDeleteDialogOpen(false)
+          setLimitToDelete(null)
+        },
+        onError: (error) => {
+          console.error('Failed to delete limit:', error)
+        },
+      })
+    }
+  }
+
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false)
+    setLimitToDelete(null)
   }
   if (isLoading) {
     return (
@@ -60,7 +90,7 @@ export const LimitsMobileList = ({ limits, isLoading }: LimitsMobileListProps) =
                 <IconButton size="small" color="primary" onClick={() => handleEdit(limit.id)}>
                   <EditIcon fontSize="small" />
                 </IconButton>
-                <IconButton size="small" color="error">
+                <IconButton size="small" color="error" onClick={() => handleDeleteClick(limit)}>
                   <DeleteIcon fontSize="small" />
                 </IconButton>
               </Box>
@@ -78,6 +108,13 @@ export const LimitsMobileList = ({ limits, isLoading }: LimitsMobileListProps) =
           </CardContent>
         </Card>
       ))}
+      <DeleteLimitDialog
+        open={deleteDialogOpen}
+        limitName={limitToDelete?.name || null}
+        onClose={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+        isDeleting={isDeleting}
+      />
     </Stack>
   )
 }

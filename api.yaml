@@ -195,12 +195,27 @@ components:
         balance:
           type: number
           description: Текущий баланс счета
+        account:
+          type: object
+          description: Счет для которого была сделана аналитика
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            currency:
+              type: string
+          required:
+            - id
+            - name
+            - currency
       required:
         - expensesAnalytics
         - totalExpenses
         - totalTopups
         - totalCorrections
         - balance
+        - account
 
     ExpenseLimit:
       type: object

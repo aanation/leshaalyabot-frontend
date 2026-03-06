@@ -1,4 +1,4 @@
-import type { Category } from '../Transaction/types'
+import type { Category, Account } from '../Transaction/types'
 
 export interface CategoryExpenseAnalytics {
   category: Category | null
@@ -12,6 +12,7 @@ export interface ExpensesAnalyticsResponse {
   totalTopups: number
   totalCorrections: number
   balance: number
+  account: Account
 }
 
 export interface AnalyticsFilters {
