@@ -20,6 +20,16 @@ import type { Category } from '@/entities/Transaction/types'
 import type { AccountWithDefault } from '@/entities/Transaction'
 import { CategoryLimitsTable, type CategoryLimit } from './CategoryLimitsTable'
 
+export interface LimitFormValues {
+  name: string
+  account_id: string
+  start_date: Dayjs | null
+  end_date: Dayjs | null
+  total_expenses_limit: string
+  warning_threshold: number | null
+  categories: CategoryLimit[]
+}
+
 interface CreateLimitFormProps {
   accounts: AccountWithDefault[]
   categories: Category[]
@@ -37,6 +47,9 @@ interface CreateLimitFormProps {
   }) => void
   onCancel: () => void
   isLoading?: boolean
+  initialValues?: Partial<LimitFormValues>
+  mode?: 'create' | 'edit'
+  submitButtonText?: string
 }
 
 export const CreateLimitForm = ({
@@ -45,15 +58,18 @@ export const CreateLimitForm = ({
   onSubmit,
   onCancel,
   isLoading = false,
+  initialValues,
+  mode = 'create',
+  submitButtonText,
 }: CreateLimitFormProps) => {
-  const [name, setName] = useState('')
-  const [accountId, setAccountId] = useState('')
-  const [startDate, setStartDate] = useState<Dayjs | null>(dayjs())
-  const [endDate, setEndDate] = useState<Dayjs | null>(dayjs().add(1, 'month'))
-  const [totalLimit, setTotalLimit] = useState('')
-  const [warningThreshold, setWarningThreshold] = useState<number | null>(80)
-  const [categoryLimits, setCategoryLimits] = useState<CategoryLimit[]>([])
-  const [recalcTotalLimit, setRecalcTotalLimit] = useState(true)
+  const [name, setName] = useState(initialValues?.name || '')
+  const [accountId, setAccountId] = useState(initialValues?.account_id || '')
+  const [startDate, setStartDate] = useState<Dayjs | null>(initialValues?.start_date || dayjs())
+  const [endDate, setEndDate] = useState<Dayjs | null>(initialValues?.end_date || dayjs().add(1, 'month'))
+  const [totalLimit, setTotalLimit] = useState(initialValues?.total_expenses_limit || '')
+  const [warningThreshold, setWarningThreshold] = useState<number | null>(initialValues?.warning_threshold ?? 80)
+  const [categoryLimits, setCategoryLimits] = useState<CategoryLimit[]>(initialValues?.categories || [])
+  const [recalcTotalLimit, setRecalcTotalLimit] = useState(!initialValues?.total_expenses_limit)
 
   // Автоматический пересчет общего лимита
   useEffect(() => {
@@ -211,7 +227,7 @@ export const CreateLimitForm = ({
               Отмена
             </Button>
             <Button type="submit" variant="contained" disabled={isLoading}>
-              Создать лимит
+              {submitButtonText || (mode === 'edit' ? 'Сохранить' : 'Создать лимит')}
             </Button>
           </Stack>
         </Stack>

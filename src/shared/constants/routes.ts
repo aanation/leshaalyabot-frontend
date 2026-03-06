@@ -3,6 +3,7 @@ export const ROUTES_DICTIONARY = {
   transactions: '/transactions',
   limits: '/limits',
   createLimit: '/limits/create',
+  editLimit: '/limits/:id/edit',
   welcome: '/welcome',
 } as const
 

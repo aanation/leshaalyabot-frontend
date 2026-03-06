@@ -14,6 +14,7 @@ import {
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
+import { useNavigate } from 'react-router-dom'
 import type { ExpenseLimit } from '@/entities/Limit'
 import dayjs from 'dayjs'
 
@@ -23,6 +24,11 @@ interface LimitsDesktopTableProps {
 }
 
 export const LimitsDesktopTable = ({ limits, isLoading }: LimitsDesktopTableProps) => {
+  const navigate = useNavigate()
+
+  const handleEdit = (id: string) => {
+    navigate(`/limits/${id}/edit`)
+  }
   if (isLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
@@ -68,7 +74,7 @@ export const LimitsDesktopTable = ({ limits, isLoading }: LimitsDesktopTableProp
                 <IconButton size="small" color="primary">
                   <VisibilityIcon fontSize="small" />
                 </IconButton>
-                <IconButton size="small" color="primary">
+                <IconButton size="small" color="primary" onClick={() => handleEdit(limit.id)}>
                   <EditIcon fontSize="small" />
                 </IconButton>
                 <IconButton size="small" color="error">

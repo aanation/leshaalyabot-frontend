@@ -857,6 +857,37 @@ paths:
                 $ref: '#/components/schemas/Error'
 
   /expense-limits/{id}:
+    get:
+      summary: Получить лимит по ID
+      description: Возвращает информацию о конкретном лимите расходов с его категориями
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: ID лимита
+      responses:
+        '200':
+          description: Информация о лимите
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseLimitWithCategories'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Лимит не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     patch:
       summary: Обновить лимит расходов
       description: Частично обновляет лимит расходов и/или его категории
