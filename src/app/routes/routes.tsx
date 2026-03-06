@@ -46,5 +46,8 @@ export const privateRoutes: Routes = [
     title: 'Создание лимита',
     to: ROUTES_DICTIONARY.createLimit,
     element: <CreateLimitPage />,
+    layoutProps: {
+      showBackButton: true,
+    },
   },
 ]

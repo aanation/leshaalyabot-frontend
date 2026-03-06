@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Box,
   TextField,
@@ -21,6 +21,7 @@ import {
 } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import AddIcon from '@mui/icons-material/Add'
+import CalculateIcon from '@mui/icons-material/Calculate'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
@@ -69,6 +70,22 @@ export const CreateLimitForm = ({
   const [totalLimit, setTotalLimit] = useState('')
   const [warningThreshold, setWarningThreshold] = useState<number | null>(80)
   const [categoryLimits, setCategoryLimits] = useState<CategoryLimit[]>([])
+  const [recalcTotalLimit, setRecalcTotalLimit] = useState(true)
+
+  // Автоматический пересчет общего лимита
+  useEffect(() => {
+    if (recalcTotalLimit) {
+      const total = categoryLimits.reduce((sum, c) => {
+        const amount = parseFloat(c.amount_limit)
+        return sum + (isNaN(amount) ? 0 : amount)
+      }, 0)
+      setTotalLimit(total > 0 ? total.toString() : '')
+    }
+  }, [categoryLimits, recalcTotalLimit])
+
+  const handleRecalculateTotalLimit = () => {
+    setRecalcTotalLimit(true)
+  }
 
   const handleAddCategory = () => {
     // Получаем список уже выбранных категорий
@@ -119,7 +136,7 @@ export const CreateLimitForm = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!accountId || !startDate || !endDate || !totalLimit) {
+    if (!startDate || !endDate || !totalLimit) {
       return
     }
 
@@ -210,7 +227,10 @@ export const CreateLimitForm = ({
             label="Общий лимит расходов"
             type="number"
             value={totalLimit}
-            onChange={(e) => setTotalLimit(e.target.value)}
+            onChange={(e) => {
+              setTotalLimit(e.target.value)
+              setRecalcTotalLimit(false)
+            }}
             required
             fullWidth
             size="small"
@@ -245,14 +265,18 @@ export const CreateLimitForm = ({
             </Typography>
 
             {!categoryLimits.length ? (
-              <Typography mb={2} variant="body1">
+              <Typography mb={2} variant="body2">
                 Лимиты по категориям не заданы
               </Typography>
             ) : null}
 
             {categoryLimits.length > 0 && (
-              <TableContainer sx={{ mb: 2 }}>
-                <Table size="small">
+              <TableContainer sx={{ mb: 3 }}>
+                <Table size="small" sx={{
+                  '& .MuiTableCell-root': { borderBottom: 'none' },
+                  '& .MuiTableCell-root:first-of-type': { paddingLeft: 0 },
+                  '& .MuiTableCell-root:last-of-type': { paddingRight: 0 }
+                }}>
                   <TableHead>
                     <TableRow>
                       <TableCell>Категория</TableCell>
@@ -280,6 +304,7 @@ export const CreateLimitForm = ({
                           <TableCell>
                             <FormControl fullWidth size="small">
                               <Select
+                                size="small"
                                 value={categoryLimit.category_id ?? 'null'}
                                 onChange={(e) =>
                                   handleCategoryChange(categoryLimit.tempId, e.target.value)
@@ -305,7 +330,7 @@ export const CreateLimitForm = ({
                               }
                               size="small"
                               fullWidth
-                              inputProps={{ min: 0.01, step: 0.01 }}
+                              inputProps={{ min: 0.01, step: 0.01, size: 'small' }}
                             />
                           </TableCell>
                           <TableCell align="center">
@@ -325,7 +350,7 @@ export const CreateLimitForm = ({
               </TableContainer>
             )}
 
-            <Box>
+            <Box sx={{ display: 'flex', gap: 2 }}>
               {/* Показываем кнопку только если есть доступные категории */}
               {(() => {
                 const selectedCategoryIds = categoryLimits.map((c) => c.category_id)
@@ -340,10 +365,21 @@ export const CreateLimitForm = ({
                     onClick={handleAddCategory}
                     variant="outlined"
                   >
-                    Добавить категорию
+                    Добавить
                   </Button>
                 )
               })()}
+
+              {categoryLimits.length > 0 && (
+                <Button
+                  startIcon={<CalculateIcon />}
+                  size='small'
+                  onClick={handleRecalculateTotalLimit}
+                  variant="outlined"
+                >
+                  Пересчитать лимит
+                </Button>
+              )}
             </Box>
           </Box>
 

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import {
   Box,
-  Button,
   TablePagination,
   useTheme,
   useMediaQuery,
   Divider,
+  Fab,
+  Tooltip,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import { useNavigate } from 'react-router-dom'
@@ -66,18 +67,22 @@ export const LimitsTable = () => {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="ru">
       <Box sx={{ width: '100%' }}>
-        {/* Заголовок и кнопка создания */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Box /> {/* Пустой блок для выравнивания */}
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            size={isMobile ? 'small' : 'medium'}
+        {/* Floating кнопка создания */}
+        <Tooltip title="Создать лимит" placement="left">
+          <Fab
+            color="primary"
+            aria-label="Создать лимит"
+            sx={{
+              position: 'fixed',
+              bottom: 24,
+              right: 24,
+              zIndex: 1000,
+            }}
             onClick={() => navigate(ROUTES_DICTIONARY.createLimit)}
           >
-            Создать лимит
-          </Button>
-        </Box>
+            <AddIcon />
+          </Fab>
+        </Tooltip>
 
         {/* Фильтры */}
         {isMobile ? (

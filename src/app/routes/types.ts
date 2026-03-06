@@ -5,6 +5,7 @@ export interface Route {
   title: string
   layoutProps?: {
     noPaddings?: boolean
+    showBackButton?: boolean
   }
 }
 
