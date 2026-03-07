@@ -1,4 +1,8 @@
 import { lazy } from 'react'
+import BarChartIcon from '@mui/icons-material/BarChart'
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet'
+import TuneIcon from '@mui/icons-material/Tune'
 import { ROUTES_DICTIONARY } from '@/shared/constants'
 import type { Routes } from './types'
 
@@ -32,6 +36,7 @@ export const privateRoutes: Routes = [
     to: ROUTES_DICTIONARY.limits,
     element: <LimitsPage />,
     showLink: true,
+    icon: <AccountBalanceWalletIcon />,
   },
   {
     caption: 'AnalyticsPage',
@@ -39,6 +44,7 @@ export const privateRoutes: Routes = [
     to: ROUTES_DICTIONARY.analytics,
     element: <DashboardPage />,
     showLink: true,
+    icon: <BarChartIcon />,
   },
   {
     caption: 'TransactionsPage',
@@ -46,6 +52,7 @@ export const privateRoutes: Routes = [
     to: ROUTES_DICTIONARY.transactions,
     element: <TransactionsPage />,
     showLink: true,
+    icon: <ReceiptLongIcon />,
   },
   {
     caption: 'LimitsManagementPage',
@@ -53,6 +60,7 @@ export const privateRoutes: Routes = [
     to: ROUTES_DICTIONARY.limitsManagement,
     element: <LimitsManagementPage />,
     showLink: true,
+    icon: <TuneIcon />,
   },
   {
     caption: 'CreateLimitPage',

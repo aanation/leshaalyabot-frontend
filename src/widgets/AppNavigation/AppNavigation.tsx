@@ -4,6 +4,7 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
+  ListItemIcon,
   Toolbar,
   Box,
 } from '@mui/material'
@@ -37,6 +38,11 @@ export const AppNavigation = ({ open, onClose }: AppNavigationProps) => {
                   selected={location.pathname === route.to}
                   onClick={() => handleNavigate(route.to)}
                 >
+                  {route.icon && (
+                    <ListItemIcon>
+                      {route.icon}
+                    </ListItemIcon>
+                  )}
                   <ListItemText primary={route.title} />
                 </ListItemButton>
               </ListItem>

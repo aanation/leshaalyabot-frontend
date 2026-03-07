@@ -37,6 +37,9 @@ export const AuthProvider = ({
 
   // Инициализация через Telegram
   useEffect(() => {
+    // Разворачиваем приложение на всю высоту
+    WebApp.expand()
+
     const initAuth = async () => {
       // Если токен уже есть, пропускаем инициализацию
       if (authStore.getAccessToken()) {
