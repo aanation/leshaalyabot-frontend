@@ -89,8 +89,8 @@ export const TransactionsDesktopTable = ({
                   {transaction.type === 'expense'
                     ? transaction.category?.name || 'Прочее'
                     : transaction.type === 'topup'
-                    ? 'Пополнение'
-                    : 'Коррекция'}
+                      ? 'Пополнение'
+                      : 'Коррекция'}
                 </TableCell>
                 <TableCell
                   sx={{

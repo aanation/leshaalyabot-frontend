@@ -1,7 +1,8 @@
 export const ROUTES_DICTIONARY = {
-  dashboard: '/',
+  limits: '/',
+  analytics: '/analytics',
   transactions: '/transactions',
-  limits: '/limits',
+  limitsManagement: '/limits/management',
   createLimit: '/limits/create',
   editLimit: '/limits/:id/edit',
   limitStatus: '/limits/:id/status',
@@ -9,4 +10,4 @@ export const ROUTES_DICTIONARY = {
 } as const
 
 export const DEFAULT_ROUTE = ROUTES_DICTIONARY.welcome
-export const PRIVATE_DEFAULT_ROUTE = ROUTES_DICTIONARY.dashboard
+export const PRIVATE_DEFAULT_ROUTE = ROUTES_DICTIONARY.limits

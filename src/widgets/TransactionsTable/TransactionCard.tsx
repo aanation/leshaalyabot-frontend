@@ -13,8 +13,8 @@ interface TransactionCardProps {
   categories: Category[]
 }
 
-export const TransactionCard = ({ 
-  transaction, 
+export const TransactionCard = ({
+  transaction,
   showDivider = false,
   categories,
 }: TransactionCardProps) => {
@@ -44,8 +44,8 @@ export const TransactionCard = ({
             {transaction.type === 'expense'
               ? transaction.category?.name || 'Прочее'
               : transaction.type === 'topup'
-              ? 'Пополнение'
-              : 'Коррекция'}
+                ? 'Пополнение'
+                : 'Коррекция'}
           </Typography>
           <Typography
             variant="subtitle1"

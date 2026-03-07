@@ -37,11 +37,11 @@ export const TransactionsTable = () => {
     startDate: startDate ? startDate.toISOString() : undefined,
     endDate: endDate ? endDate.hour(23).minute(59).second(59).millisecond(999).toISOString() : undefined,
     accountId: selectedAccountId !== 'default' ? selectedAccountId : undefined,
-    categoryId: selectedCategory === 'all' 
-      ? undefined 
-      : selectedCategory === 'null' 
-      ? null 
-      : selectedCategory,
+    categoryId: selectedCategory === 'all'
+      ? undefined
+      : selectedCategory === 'null'
+        ? null
+        : selectedCategory,
     type: selectedType !== 'all' ? (selectedType as 'expense' | 'topup' | 'correction') : undefined,
   })
 

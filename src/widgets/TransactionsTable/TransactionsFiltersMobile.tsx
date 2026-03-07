@@ -50,7 +50,7 @@ export const TransactionsFiltersMobile = ({
   accounts,
 }: TransactionsFiltersMobileProps) => {
   const [drawerOpen, setDrawerOpen] = useState(false)
-  
+
   // Локальный стейт для drawer
   const [localCategory, setLocalCategory] = useState(selectedCategory)
   const [localAccountId, setLocalAccountId] = useState(selectedAccountId)
@@ -120,12 +120,12 @@ export const TransactionsFiltersMobile = ({
   }
 
   const categoryLabel =
-    selectedCategory === 'all' 
-      ? 'Все категории' 
+    selectedCategory === 'all'
+      ? 'Все категории'
       : selectedCategory === 'null'
-      ? 'Прочее'
-      : categories.find((c) => c.id === selectedCategory)?.name || 'Категория'
-  
+        ? 'Прочее'
+        : categories.find((c) => c.id === selectedCategory)?.name || 'Категория'
+
   const accountLabel =
     selectedAccountId === 'default'
       ? 'По умолчанию'
@@ -135,10 +135,10 @@ export const TransactionsFiltersMobile = ({
     selectedType === 'all'
       ? 'Все типы'
       : selectedType === 'expense'
-      ? 'Расходы'
-      : selectedType === 'topup'
-      ? 'Пополнения'
-      : 'Коррекции'
+        ? 'Расходы'
+        : selectedType === 'topup'
+          ? 'Пополнения'
+          : 'Коррекции'
 
   // Проверка, применены ли какие-либо фильтры
   const hasActiveFilters =
@@ -157,7 +157,7 @@ export const TransactionsFiltersMobile = ({
         justifyContent="space-between"
         gap={1}
       >
-        <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+        <Stack direction="row" spacing={1} flexWrap="wrap" gap={1} alignItems="center">
           {/* Категория */}
           <Chip
             color='info'
@@ -205,14 +205,25 @@ export const TransactionsFiltersMobile = ({
           )}
         </Stack>
 
-        {/* Кнопка открытия фильтров */}
-        <IconButton
-          size="small"
-          onClick={() => setDrawerOpen(true)}
-          color={hasActiveFilters ? 'primary' : 'default'}
-        >
-          <FilterListIcon />
-        </IconButton>
+        {/* Текст Фильтры */}
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Typography
+            variant="caption"
+            color={hasActiveFilters ? 'primary' : 'text.secondary'}
+            sx={{ mr: 0 }}
+          >
+            Фильтры
+          </Typography>
+
+          {/* Кнопка открытия фильтров */}
+          <IconButton
+            size="small"
+            onClick={() => setDrawerOpen(true)}
+            color={hasActiveFilters ? 'primary' : 'default'}
+          >
+            <FilterListIcon />
+          </IconButton>
+        </Box>
       </Stack>
 
       {/* Drawer с фильтрами */}

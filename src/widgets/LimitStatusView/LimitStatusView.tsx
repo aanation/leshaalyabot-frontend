@@ -23,10 +23,6 @@ export const LimitStatusView = ({ status, account }: LimitStatusViewProps) => {
 
   return (
     <>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Статус лимита расходов
-      </Typography>
-
       <Typography variant="subtitle1" color="text.secondary" gutterBottom sx={{ mb: 3 }}>
         {limit.name || 'Без названия'} • {dayjs(limit.start_date).format('DD.MM.YYYY')} - {dayjs(limit.end_date).format('DD.MM.YYYY')}
       </Typography>
@@ -37,11 +33,6 @@ export const LimitStatusView = ({ status, account }: LimitStatusViewProps) => {
           <Typography variant="h6" gutterBottom>
             Общие расходы
           </Typography>
-          {is_exceeded && (
-            <Typography variant="body2" color="error" gutterBottom>
-              Превышен лимит расходов!
-            </Typography>
-          )}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
             <Typography variant="h6">
               {formatNumber(total_spent)} {account.currency} / {formatNumber(limit.total_expenses_limit)} {account.currency}
@@ -56,9 +47,11 @@ export const LimitStatusView = ({ status, account }: LimitStatusViewProps) => {
             color={getProgressColor(total_percentage, is_exceeded, is_warning)}
             sx={{ height: 8, borderRadius: 1 }}
           />
-          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-            Израсходовано {formatNumber(total_spent)} {account.currency} из {formatNumber(limit.total_expenses_limit)} {account.currency}
-          </Typography>
+          {is_exceeded && (
+            <Typography variant="caption" color="error" sx={{ mt: 1, display: 'block' }}>
+              Превышен лимит расходов!
+            </Typography>
+          )}
         </CardContent>
       </Card>
 
@@ -76,9 +69,12 @@ export const LimitStatusView = ({ status, account }: LimitStatusViewProps) => {
             return (
               <Card key={index} sx={{ mb: 2 }}>
                 <CardContent>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                    <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
-                      {categoryStatus.category_name}
+                  <Typography variant="subtitle1" gutterBottom>
+                    {categoryStatus.category_name}
+                  </Typography>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      {formatNumber(categoryStatus.spent)} {account.currency} / {formatNumber(categoryStatus.amount_limit)} {account.currency}
                     </Typography>
                     <Typography
                       variant="body1"
@@ -88,18 +84,17 @@ export const LimitStatusView = ({ status, account }: LimitStatusViewProps) => {
                       {Math.min(percentage, 100).toFixed(0)}%
                     </Typography>
                   </Box>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    Лимит: {formatNumber(categoryStatus.amount_limit)} {account.currency}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" gutterBottom>
-                    Расход: {formatNumber(categoryStatus.spent)} {account.currency}
-                  </Typography>
                   <LinearProgress
                     variant="determinate"
                     value={Math.min(percentage, 100)}
                     color={getProgressColor(percentage, isExceeded, isWarning)}
-                    sx={{ height: 6, borderRadius: 1, mt: 1 }}
+                    sx={{ height: 6, borderRadius: 1 }}
                   />
+                  {isExceeded && (
+                    <Typography variant="caption" color="error" sx={{ mt: 1, display: 'block' }}>
+                      Превышен лимит расходов!
+                    </Typography>
+                  )}
                 </CardContent>
               </Card>
             )

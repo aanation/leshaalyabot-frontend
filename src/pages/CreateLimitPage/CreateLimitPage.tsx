@@ -15,7 +15,7 @@ const CreateLimitPage = () => {
   const handleSubmit = (data: CreateExpenseLimitRequest) => {
     createLimit.mutate(data, {
       onSuccess: () => {
-        navigate(ROUTES_DICTIONARY.limits)
+        navigate(ROUTES_DICTIONARY.limitsManagement)
       },
       onError: (error) => {
         console.error('Failed to create limit:', error)
@@ -25,7 +25,7 @@ const CreateLimitPage = () => {
   }
 
   const handleCancel = () => {
-    navigate(ROUTES_DICTIONARY.limits)
+    navigate(ROUTES_DICTIONARY.limitsManagement)
   }
 
   return (

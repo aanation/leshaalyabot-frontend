@@ -9,7 +9,7 @@ import dayjs from 'dayjs'
 const EditLimitPage = () => {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  
+
   const { data: limitData, isLoading: isLoadingLimit } = useGetLimit(id!)
   const { data: accountsData, isLoading: isLoadingAccounts } = useGetAccounts()
   const { data: categoriesData, isLoading: isLoadingCategories } = useGetCategories()
@@ -17,12 +17,12 @@ const EditLimitPage = () => {
 
   const handleSubmit = (data: Parameters<typeof updateLimit>[0]['data']) => {
     if (!id) return
-    
+
     updateLimit(
       { id, data },
       {
         onSuccess: () => {
-          navigate(ROUTES_DICTIONARY.limits)
+          navigate(ROUTES_DICTIONARY.limitsManagement)
         },
         onError: (error) => {
           console.error('Failed to update limit:', error)
@@ -32,7 +32,7 @@ const EditLimitPage = () => {
   }
 
   const handleCancel = () => {
-    navigate(ROUTES_DICTIONARY.limits)
+    navigate(ROUTES_DICTIONARY.limitsManagement)
   }
 
   if (isLoadingLimit || isLoadingAccounts || isLoadingCategories) {

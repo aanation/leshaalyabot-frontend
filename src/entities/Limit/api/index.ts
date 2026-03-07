@@ -6,7 +6,8 @@ import type {
   CreateExpenseLimitRequest,
   UpdateExpenseLimitRequest,
   ExpenseLimitWithCategories,
-  ExpenseLimitStatusResponse
+  ExpenseLimitStatusResponse,
+  ExpenseLimitStatusListResponse
 } from '../types'
 
 export const limitKeys = {
@@ -16,6 +17,9 @@ export const limitKeys = {
     [...limitKeys.lists(), filters] as const,
   details: () => [...limitKeys.all, 'detail'] as const,
   detail: (id: string) => [...limitKeys.details(), id] as const,
+  statuses: () => [...limitKeys.all, 'statuses'] as const,
+  statusList: (filters: Record<string, string | number | undefined>) => 
+    [...limitKeys.statuses(), filters] as const,
 }
 
 export const useGetLimits = (filters: LimitsFilters) => {
@@ -93,5 +97,24 @@ export const useGetLimitStatus = (id: string) => {
     queryKey: [...limitKeys.detail(id), 'status'],
     queryFn: () => get<ExpenseLimitStatusResponse>(`/expense-limits/${id}/status`),
     enabled: !!id,
+  })
+}
+
+export const useGetLimitsStatuses = (filters: LimitsFilters) => {
+  return useQuery({
+    queryKey: limitKeys.statusList(filters as Record<string, string | number | undefined>),
+    queryFn: () => {
+      const params = new URLSearchParams()
+      
+      if (filters.accountId) params.append('accountId', filters.accountId)
+      if (filters.date) params.append('date', filters.date)
+      if (filters.page) params.append('page', filters.page.toString())
+      if (filters.limit) params.append('limit', filters.limit.toString())
+      
+      const queryString = params.toString()
+      const url = queryString ? `/expense-limits/status?${queryString}` : '/expense-limits/status'
+      
+      return get<ExpenseLimitStatusListResponse>(url)
+    },
   })
 }

@@ -7,6 +7,7 @@ const WelcomePage = lazy(() => import('@/pages/WelcomePage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const TransactionsPage = lazy(() => import('@/pages/TransactionsPage'))
 const LimitsPage = lazy(() => import('@/pages/LimitsPage'))
+const LimitsManagementPage = lazy(() => import('@/pages/LimitsManagementPage'))
 const CreateLimitPage = lazy(() => import('@/pages/CreateLimitPage'))
 const EditLimitPage = lazy(() => import('@/pages/EditLimitPage'))
 const LimitStatusPage = lazy(() => import('@/pages/LimitStatusPage'))
@@ -26,22 +27,32 @@ export const guestRoutes: Routes = [
 
 export const privateRoutes: Routes = [
   {
-    caption: 'DashboardPage',
+    caption: 'LimitsPage',
+    title: 'Лимиты',
+    to: ROUTES_DICTIONARY.limits,
+    element: <LimitsPage />,
+    showLink: true,
+  },
+  {
+    caption: 'AnalyticsPage',
     title: 'Аналитика',
-    to: ROUTES_DICTIONARY.dashboard,
+    to: ROUTES_DICTIONARY.analytics,
     element: <DashboardPage />,
+    showLink: true,
   },
   {
     caption: 'TransactionsPage',
     title: 'Транзакции',
     to: ROUTES_DICTIONARY.transactions,
     element: <TransactionsPage />,
+    showLink: true,
   },
   {
-    caption: 'LimitsPage',
-    title: 'Лимиты',
-    to: ROUTES_DICTIONARY.limits,
-    element: <LimitsPage />,
+    caption: 'LimitsManagementPage',
+    title: 'Управление лимитами',
+    to: ROUTES_DICTIONARY.limitsManagement,
+    element: <LimitsManagementPage />,
+    showLink: true,
   },
   {
     caption: 'CreateLimitPage',

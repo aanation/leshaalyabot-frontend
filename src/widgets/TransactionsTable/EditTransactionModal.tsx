@@ -29,7 +29,7 @@ export const EditTransactionModal = ({
   categories,
 }: EditTransactionModalProps) => {
   const { mutate: updateTransaction, isPending } = useUpdateTransaction()
-  
+
   const [category, setCategory] = useState('')
   const [amount, setAmount] = useState('')
   const [comment, setComment] = useState('')
@@ -40,8 +40,8 @@ export const EditTransactionModal = ({
       // Если категории нет, используем 'null' как значение для "Прочее"
       setCategory(transaction.category?.id || 'null')
       // Для коррекций сохраняем знак, для остальных - абсолютное значение
-      const initialAmount = transaction.type === 'correction' 
-        ? transaction.amount.toString() 
+      const initialAmount = transaction.type === 'correction'
+        ? transaction.amount.toString()
         : Math.abs(transaction.amount).toString()
       setAmount(initialAmount)
       setComment(transaction.comment || '')
@@ -57,13 +57,13 @@ export const EditTransactionModal = ({
     if (!transaction) return
 
     const data: { categoryId?: string | null; amount?: number; comment?: string } = {}
-    
+
     const currentCategoryId = transaction.category?.id || 'null'
     if (category !== currentCategoryId) {
       // Если выбрано 'Прочее', отправляем null
       data.categoryId = category === 'null' ? null : category
     }
-    
+
     if (amount) {
       const newAmount = parseFloat(amount)
       if (!isNaN(newAmount) && Math.abs(newAmount) !== Math.abs(transaction.amount)) {
@@ -124,7 +124,7 @@ export const EditTransactionModal = ({
               </Select>
             </FormControl>
           )}
-          
+
           <TextField
             label="Сумма"
             type="number"
@@ -132,13 +132,13 @@ export const EditTransactionModal = ({
             size="small"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            inputProps={{ 
+            inputProps={{
               step: 0.01,
               ...(transaction?.type === 'correction' ? {} : { min: 0 })
             }}
             helperText={
-              transaction?.type === 'correction' 
-                ? 'Для коррекции можно использовать отрицательные числа' 
+              transaction?.type === 'correction'
+                ? 'Для коррекции можно использовать отрицательные числа'
                 : undefined
             }
           />

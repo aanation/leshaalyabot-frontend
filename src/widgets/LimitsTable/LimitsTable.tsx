@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import type { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import 'dayjs/locale/ru'
 import { useGetLimits } from '@/entities/Limit'
 import { useGetAccounts } from '@/entities/Transaction'
@@ -30,7 +31,7 @@ export const LimitsTable = () => {
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedAccountId, setSelectedAccountId] = useState<string>('default')
-  const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null)
+  const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs())
 
   const { data: accountsData } = useGetAccounts()
 

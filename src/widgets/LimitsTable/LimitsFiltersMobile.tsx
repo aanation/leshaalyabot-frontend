@@ -36,7 +36,7 @@ export const LimitsFiltersMobile = ({
   accounts,
 }: LimitsFiltersMobileProps) => {
   const [drawerOpen, setDrawerOpen] = useState(false)
-  
+
   // Локальный стейт для drawer
   const [localAccountId, setLocalAccountId] = useState(selectedAccountId)
   const [localDate, setLocalDate] = useState(selectedDate)
@@ -112,14 +112,25 @@ export const LimitsFiltersMobile = ({
           </Stack>
         )}
 
-        {/* Кнопка открытия фильтров */}
-        <IconButton
-          onClick={() => setDrawerOpen(true)}
-          color={hasActiveFilters ? 'primary' : 'default'}
-          sx={{ ml: 'auto' }}
-        >
-          <FilterListIcon />
-        </IconButton>
+        {/* Текст Фильтры */}
+        <Box sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
+          <Typography
+            variant="caption"
+            color={hasActiveFilters ? 'primary' : 'text.secondary'}
+            sx={{ ml: hasActiveFilters ? 1 : 0, mr: 0 }}
+          >
+            Фильтры
+          </Typography>
+
+          {/* Кнопка открытия фильтров */}
+          <IconButton
+            onClick={() => setDrawerOpen(true)}
+            color={hasActiveFilters ? 'primary' : 'default'}
+          >
+            <FilterListIcon />
+          </IconButton>
+        </Box>
+
       </Box>
 
       {/* Drawer с фильтрами */}

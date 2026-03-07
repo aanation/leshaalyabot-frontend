@@ -3,6 +3,7 @@ export interface Route {
   to: string
   element: React.ReactNode
   title: string
+  showLink?: boolean
   layoutProps?: {
     noPaddings?: boolean
     showBackButton?: boolean

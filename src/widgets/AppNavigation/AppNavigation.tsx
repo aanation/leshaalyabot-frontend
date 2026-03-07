@@ -29,16 +29,18 @@ export const AppNavigation = ({ open, onClose }: AppNavigationProps) => {
       <Toolbar />
       <Box sx={{ width: 250 }} role="presentation">
         <List>
-          {privateRoutes.map((route) => (
-            <ListItem key={route.to} disablePadding>
-              <ListItemButton
-                selected={location.pathname === route.to}
-                onClick={() => handleNavigate(route.to)}
-              >
-                <ListItemText primary={route.title} />
-              </ListItemButton>
-            </ListItem>
-          ))}
+          {privateRoutes
+            .filter((route) => route.showLink)
+            .map((route) => (
+              <ListItem key={route.to} disablePadding>
+                <ListItemButton
+                  selected={location.pathname === route.to}
+                  onClick={() => handleNavigate(route.to)}
+                >
+                  <ListItemText primary={route.title} />
+                </ListItemButton>
+              </ListItem>
+            ))}
         </List>
       </Box>
     </Drawer>

@@ -79,7 +79,7 @@ export const AnalyticsDashboard = () => {
   // Формируем подзаголовок для диаграммы
   const getChartSubtitle = (): string => {
     const parts: string[] = []
-    
+
     if (startDate || endDate) {
       const dateRange = [
         startDate ? startDate.format('DD.MM.YYYY') : '',
@@ -89,7 +89,7 @@ export const AnalyticsDashboard = () => {
     } else {
       parts.push('За все время')
     }
-    
+
     if (selectedAccountId !== 'default' && data?.account) {
       parts.push(data.account.name)
     } else if (data?.account) {
@@ -97,7 +97,7 @@ export const AnalyticsDashboard = () => {
     } else {
       parts.push('Счет: по умолчанию')
     }
-    
+
     return parts.join(' • ')
   }
 
@@ -182,7 +182,7 @@ export const AnalyticsDashboard = () => {
                 <Typography variant="body2" color="text.secondary" gutterBottom>
                   {getChartSubtitle()}
                 </Typography>
-                
+
                 {pieData.length > 0 ? (
                   <Box sx={{ width: '100%', height: isMobile ? 400 : 500, mt: 2 }}>
                     <PieChart

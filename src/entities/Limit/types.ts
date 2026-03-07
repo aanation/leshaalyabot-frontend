@@ -89,3 +89,9 @@ export interface ExpenseLimitStatusResponse {
   data: ExpenseLimitStatus
   account: Account
 }
+
+export interface ExpenseLimitStatusListResponse {
+  data: ExpenseLimitStatus[]
+  pagination: Pagination
+  account: Account
+}

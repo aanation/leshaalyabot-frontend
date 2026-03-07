@@ -33,6 +33,9 @@ const LimitStatusPage = () => {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
+      <Typography variant="h4" component="h1" gutterBottom>
+        Статус лимита расходов
+      </Typography>
       <LimitStatusView status={statusData.data} account={statusData.account} />
     </Container>
   )
