@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "serve -s dist -l tcp://0.0.0.0:$PORT"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -19,10 +20,12 @@
     "@tanstack/react-query": "^5.90.21",
     "@twa-dev/sdk": "^8.0.2",
     "axios": "^1.13.5",
+    "caddy": "^0.0.13",
     "dayjs": "^1.11.19",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.13.1",
+    "serve": "^14.2.6",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
